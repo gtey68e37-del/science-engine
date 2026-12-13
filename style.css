@@ -434,3 +434,13 @@ canvas.display-canvas {
     font-family: var(--font-code);
     opacity: 0.85;
 }
+.ok{
+  margin: 20px;
+}
+h3 {
+    background: linear-gradient(135deg, #fff, var(--primary));
+    background-clip: text; /* أضف السطر القياسي ده */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
