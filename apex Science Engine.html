@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Apex Science Engine</title>
+    <!-- Favicon Integration -->
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2103/2103633.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <meta name='author' content='Ahmed Mustafa Heasen'>
+    <meta name='description' content='Science Engine is your smart tool for solving complex math problems, programming code, and science questions instantly.'>
+    <meta name='keywords' content='Science Engine, Math Solver, Programming Helper, Science Calculator, Ahmed Mustafa Heasen'>
+    <meta name='robots' content='index, follow'>
+    <!-- Open Graph tags for social media sharing -->
+    <meta property='og:title' content='Science Engine | Smart Math & Programming Solver'>
+    <meta property='og:description' content='Solve math, programming bugs, and science questions effortlessly with Science Engine.'>
+    <meta property='og:url' content='https://gtey68e37-del.github.io/science-engine/'>
+    <meta property='og:type' content='website'>
+    <meta name="google-site-verification" content="QS0BxrG1aS05S9CCdTJL2Yik_OX9X4Pds1FD8UfPoko" />
+    <!-- MathJax for Mathematical Formulas -->
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']]
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- Three-Line Hamburger Side Drawer -->
+<div id="drawerOverlay" class="drawer-overlay" onclick="toggleDrawer(false)"></div>
+<aside id="sideDrawer" class="side-drawer" aria-label="Tools Navigation Drawer">
+    <div class="drawer-header">
+        <span class="drawer-title">⚡ Apex Engine Menu (51)</span>
+        <button type="button" class="drawer-close" onclick="toggleDrawer(false)" aria-label="Close Menu">✕</button>
+    </div>
+    <div class="drawer-controls">
+        <button type="button" id="btnLightMode" class="drawer-ctrl-btn" onclick="toggleLightMode()">☀️ الوضع الأبيض</button>
+        <button type="button" id="btnLiteMode" class="drawer-ctrl-btn" onclick="toggleLiteMode()">⚡ الوضع المخفف</button>
+        <button type="button" id="btnSfxMode" class="drawer-ctrl-btn" onclick="toggleSfx()">🔊 صوت الأزرار</button>
+        <button type="button" class="drawer-ctrl-btn" onclick="copyActiveResult()">📋 نسخ النتيجة</button>
+        <button type="button" class="drawer-ctrl-btn" onclick="openRandomTool()">🎲 أداة عشوائية</button>
+        <button type="button" class="drawer-ctrl-btn" onclick="clearSavedEngineData()">🗑️ مسح البيانات</button>
+    </div>
+    <input type="text" id="drawerSearch" class="drawer-search" placeholder="🔍 ابحث في 51 أداة..." oninput="filterDrawerTools(this.value)">
+    <div id="drawerList" class="drawer-list"></div>
+</aside>
+
+<div class="app-container">
+    <!-- Top Bar with Three-Line Menu -->
+    <div class="top-bar">
+        <div class="top-actions">
+            <button type="button" class="hamburger-btn" onclick="toggleDrawer(true)" aria-label="Open Tools Menu" title="القائمة">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <button type="button" id="topLightBtn" class="icon-pill-btn" onclick="toggleLightMode()" title="الوضع الأبيض">☀️</button>
+            <button type="button" id="topLiteBtn" class="icon-pill-btn" onclick="toggleLiteMode()" title="الوضع المخفف">⚡</button>
+            <button type="button" class="icon-pill-btn" onclick="copyActiveResult()" title="نسخ النتيجة">📋</button>
+        </div>
+        <div class="engine-badge" id="activeToolBadge">51 TOOLS • ALGEBRA</div>
+    </div>
+
+    <div class="header">
+        <h3>the new game</h3>
+        <h1>Apex Science Engine</h1>
+        <p>Interactive Physics, Math &amp; Engineering Engine</p>
+    </div>
+
+    <!-- Theme Customizer Bar -->
+    <div class="theme-bar">
+        <span>🎨 Neon Accent Theme:</span>
+        <div class="color-dots">
+            <div class="dot" style="background:#00f0ff" onclick="setTheme('')"></div>
+            <div class="dot" style="background:#bc8cff" onclick="setTheme('theme-purple')"></div>
+            <div class="dot" style="background:#f0883e" onclick="setTheme('theme-orange')"></div>
+            <div class="dot" style="background:#3fb950" onclick="setTheme('theme-green')"></div>
+            <div class="dot" style="background:#d29922" onclick="setTheme('theme-gold')"></div>
+            <div class="dot" style="background:#f50f0f" onclick="setTheme('theme-red')"></div>
+            <div class="dot" style="background:#eff50f" onclick="setTheme('theme-yellow')"></div>
+        </div>
+    </div>
+
+    <!-- Live Search Above Scrollable 3-Column Grid -->
+    <div class="quick-search-wrap">
+        <input type="text" id="quickToolSearch" class="quick-search-input" placeholder="🔍 بحث سريع عن أداة..." oninput="filterGridTools(this.value)">
+        <span class="scroll-hint" id="gridCountHint">51 أداة ↓</span>
+    </div>
+
+    <!-- Tabs Navigation (Original 11 + 40 New Tools in Scrollable 3-Column Grid) -->
+    <div class="nav-grid" id="navGrid">
+        <!-- Original 11 -->
+        <button class="tab-btn active" onclick="openTab('algebra', this)">Algebra</button>
+        <button class="tab-btn" onclick="openTab('calculus', this)">Calculus</button>
+        <button class="tab-btn" onclick="openTab('physics', this)">Physics</button>
+        <button class="tab-btn" onclick="openTab('graph', this)">Graph 2D</button>
+        <button class="tab-btn" onclick="openTab('matrix', this)">Matrix</button>
+        <button class="tab-btn" onclick="openTab('converter', this)">Converter</button>
+        <button class="tab-btn" onclick="openTab('stats', this)">Statistics</button>
+        <button class="tab-btn" onclick="openTab('notes', this)">Smart Notes</button>
+        <button class="tab-btn" onclick="openTab('motion', this)">Physics Motion</button>
+        <button class="tab-btn" onclick="openTab('calculator', this)">Calculator 🧮</button>
+        <button class="tab-btn" onclick="openTab('geometry', this)">Geometry 📐</button>
+        <!-- 40 New Tools -->
+        <button class="tab-btn" onclick="openTab('linearSys', this)">Linear 2x2</button>
+        <button class="tab-btn" onclick="openTab('cubic', this)">Cubic Solver</button>
+        <button class="tab-btn" onclick="openTab('complex', this)">Complex Num</button>
+        <button class="tab-btn" onclick="openTab('vectors', this)">3D Vectors</button>
+        <button class="tab-btn" onclick="openTab('prime', this)">Prime Lab</button>
+        <button class="tab-btn" onclick="openTab('gcdlcm', this)">GCD &amp; LCM</button>
+        <button class="tab-btn" onclick="openTab('combinatorics', this)">nCr &amp; nPr</button>
+        <button class="tab-btn" onclick="openTab('sequences', this)">Sequences</button>
+        <button class="tab-btn" onclick="openTab('logarithm', this)">Log &amp; Exp</button>
+        <button class="tab-btn" onclick="openTab('polyEval', this)">Poly Roots</button>
+        <button class="tab-btn" onclick="openTab('projectile', this)">Projectile</button>
+        <button class="tab-btn" onclick="openTab('optics', this)">Optics &amp; Lens</button>
+        <button class="tab-btn" onclick="openTab('waves', this)">Waves &amp; Sound</button>
+        <button class="tab-btn" onclick="openTab('thermo', this)">Thermo Gas</button>
+        <button class="tab-btn" onclick="openTab('gravity', this)">Gravity Orbit</button>
+        <button class="tab-btn" onclick="openTab('relativity', this)">Relativity</button>
+        <button class="tab-btn" onclick="openTab('pendulum', this)">Pendulum SHM</button>
+        <button class="tab-btn" onclick="openTab('fluid', this)">Fluids</button>
+        <button class="tab-btn" onclick="openTab('nuclear', this)">Nuclear Decay</button>
+        <button class="tab-btn" onclick="openTab('astro', this)">Astrophysics</button>
+        <button class="tab-btn" onclick="openTab('ohms', this)">Ohm's Law</button>
+        <button class="tab-btn" onclick="openTab('resistors', this)">Resistors</button>
+        <button class="tab-btn" onclick="openTab('rcCircuit', this)">RC / RL / LC</button>
+        <button class="tab-btn" onclick="openTab('beam', this)">Beam Load</button>
+        <button class="tab-btn" onclick="openTab('dbGain', this)">dB &amp; Signal</button>
+        <button class="tab-btn" onclick="openTab('logicGates', this)">Logic Gates</button>
+        <button class="tab-btn" onclick="openTab('molar', this)">Molarity</button>
+        <button class="tab-btn" onclick="openTab('phCalc', this)">pH &amp; pOH</button>
+        <button class="tab-btn" onclick="openTab('chemBalance', this)">Molar Mass</button>
+        <button class="tab-btn" onclick="openTab('nernst', this)">Electrochem</button>
+        <button class="tab-btn" onclick="openTab('dnaTool', this)">DNA &amp; RNA</button>
+        <button class="tab-btn" onclick="openTab('enzyme', this)">Enzymes</button>
+        <button class="tab-btn" onclick="openTab('baseConv', this)">Base Conv</button>
+        <button class="tab-btn" onclick="openTab('bitwise', this)">Bitwise Lab</button>
+        <button class="tab-btn" onclick="openTab('subnet', this)">IPv4 Subnet</button>
+        <button class="tab-btn" onclick="openTab('colorLab', this)">Color Lab</button>
+        <button class="tab-btn" onclick="openTab('cryptoHash', this)">Cipher &amp; Hash</button>
+        <button class="tab-btn" onclick="openTab('compound', this)">Compound ROI</button>
+        <button class="tab-btn" onclick="openTab('loan', this)">Loan EMI</button>
+        <button class="tab-btn" onclick="openTab('unitPro', this)">Unit Pro</button>
+    </div>
+
+    <!-- ==================== ORIGINAL 11 PANELS ==================== -->
+
+    <!-- Panel 1: Algebra -->
+    <div id="algebraPanel" class="panel-card">
+        <div class="input-group">
+            <label>Quadratic Equation (ax² + bx + c = 0):</label>
+            <div style="display:flex; gap:6px;">
+                <input type="number" id="algA" class="input-box" value="1" placeholder="a">
+                <input type="number" id="algB" class="input-box" value="5" placeholder="b">
+                <input type="number" id="algC" class="input-box" value="6" placeholder="c">
+            </div>
+        </div>
+        <button class="btn-action" onclick="runAlgebra()">Solve Step-by-Step ⚡</button>
+        <div class="steps-wrapper" id="algSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown):</h4>
+            <p><strong>Quadratic Equations ($ax^2 + bx + c = 0$):</strong> Uses the discriminant formula ($\Delta = b^2 - 4ac$) to find real or complex roots <a href="guides/algebra.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 2: Calculus -->
+    <div id="calculusPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Target Function f(x):</label>
+            <input type="text" id="calcExp" class="input-box" value="x^3 - 3*x + 2">
+        </div>
+        <button class="btn-action" onclick="runCalculus()">Analyze Derivative &amp; Integral ⚡</button>
+        <div class="steps-wrapper" id="calcSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Differential &amp; Integral Calculus:</strong> Analyzes continuous change. The derivative $f'(x)$ measures the instantaneous rate of change (slope), while the definite integral $\int f(x)\,dx$ computes the accumulated area under the function's curve <a href="guides/calculus.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 3: Physics -->
+    <div id="physicsPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Mass m (kg):</label>
+            <input type="number" id="physM" class="input-box" value="12" oninput="runPhysics()">
+        </div>
+        <div class="input-group">
+            <label>Acceleration a (m/s²):</label>
+            <input type="number" id="physA" class="input-box" value="9.8" oninput="runPhysics()">
+        </div>
+        <div class="steps-wrapper" id="physSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown):</h4>
+            <p><strong>Newton's Second Law:</strong> Calculates force using $F = ma$, determining momentum and kinetic energy transformations <a href="guides/physics.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 4: Graph 2D -->
+    <div id="graphPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Function f(x):</label>
+            <input type="text" id="graphExp" class="input-box" value="x^2 - 4" oninput="drawGraph()">
+        </div>
+        <div class="canvas-holder">
+            <canvas id="graphCanvas" class="display-canvas" width="460" height="220"></canvas>
+        </div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Cartesian Coordinate Graphing:</strong> Maps algebraic functions visually onto a 2D plane $(x, y)$. This allows instant identification of roots (x-intercepts), vertices, symmetry, and asymptotic behaviors <a href="guides/graph-2d.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 5: Matrix -->
+    <div id="matrixPanel" class="panel-card hidden">
+        <label style="font-size:11px; color:var(--text-sub); display:block; margin-bottom:6px;">Matrix 2x2 Elements:</label>
+        <div class="matrix-grid">
+            <input type="number" id="m11" class="input-box" value="4">
+            <input type="number" id="m12" class="input-box" value="3">
+            <input type="number" id="m21" class="input-box" value="2">
+            <input type="number" id="m22" class="input-box" value="1">
+        </div>
+        <button class="btn-action" onclick="runMatrix()">Compute Determinant &amp; Inverse ⚡</button>
+        <div class="steps-wrapper" id="matSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Linear Algebra &amp; 2x2 Matrices:</strong> Calculates the determinant ($|A| = ad - bc$) to verify if a matrix is invertible. When $|A| \neq 0$, the inverse matrix $A^{-1}$ is derived to solve systems of linear equations <a href="guides/matrix.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 6: Converter -->
+    <div id="converterPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Length in Meters (m):</label>
+            <input type="number" id="unitMeters" class="input-box" value="100" oninput="runConverter()">
+        </div>
+        <div class="steps-wrapper" id="convSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Dimensional Analysis &amp; Unit Conversion:</strong> Converts physical length measurements across Metric (kilometers) and Imperial (miles, feet) systems using exact conversion factors to prevent scaling errors in engineering calculations <a href="guides/converter.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 7: Statistics -->
+    <div id="statsPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Enter Numbers (separated by commas):</label>
+            <input type="text" id="statsInput" class="input-box" value="10, 20, 30, 40, 50" placeholder="e.g. 5, 12, 8, 20">
+        </div>
+        <button class="btn-action" onclick="runStatistics()">Compute Statistics ⚡</button>
+        <div class="steps-wrapper" id="statsSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Descriptive Statistics:</strong> Evaluates numerical datasets to extract central tendency (Arithmetic Mean = $\frac{\sum x}{n}$) alongside range boundaries (Maximum and Minimum values) for data analysis <a href="guides/statistics.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 8: Smart Notes -->
+    <div id="notesPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Quick Math &amp; Physics Notes:</label>
+            <textarea id="userNotes" class="input-box" rows="5" placeholder="Write your equations or formulas here..."></textarea>
+        </div>
+        <button class="btn-action" onclick="saveNotes()">Save Notes to Browser 💾</button>
+        <div class="steps-wrapper" id="notesStatus"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Browser Local Storage Persistence:</strong> Uses the Web Storage API (`localStorage`) to store your equations, constants, and study notes directly on your device so they remain saved even after closing the browser.</p>
+        </div>
+    </div>
+
+    <!-- Panel 9: Physics Motion -->
+    <div id="motionPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Initial Velocity (v₀ in m/s):</label>
+            <input type="number" id="v0Input" class="input-box" value="0">
+        </div>
+        <div class="input-group">
+            <label>Acceleration (a in m/s²):</label>
+            <input type="number" id="accelInput" class="input-box" value="9.8">
+        </div>
+        <div class="input-group">
+            <label>Time (t in seconds):</label>
+            <input type="number" id="timeInput" class="input-box" value="5">
+        </div>
+        <button class="btn-action" onclick="runMotionPhysics()">Calculate Final Velocity &amp; Distance ⚡</button>
+        <div class="steps-wrapper" id="motionSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Kinematics (Uniform Acceleration):</strong> Applies Newton's kinematic equations to predict object motion over time, calculating final velocity ($v = v_0 + at$) and total displacement ($d = v_0t + \frac{1}{2}at^2$) <a href="guides/physics-motion.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- Panel 10: Advanced Scientific Calculator -->
+    <div id="calculatorPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Scientific Calculator Screen:</label>
+            <input type="text" id="calcScreen" class="input-box" readonly value="0">
+        </div>
+        <div class="calc-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;">
+            <button class="btn-action" onclick="calcClear()" style="background:#f50f0f;">C</button>
+            <button class="btn-action" onclick="calcBackspace()" style="background:#f50f0f;">DEL</button>
+            <button class="btn-action" onclick="calcAppend('%')">%</button>
+            <button class="btn-action" onclick="calcAppend('÷')">÷</button>
+
+            <button class="btn-action" onclick="calcAppend('√(')">√</button>
+            <button class="btn-action" onclick="calcAppend('∛(')">∛</button>
+            <button class="btn-action" onclick="calcAppend('^2')">x²</button>
+            <button class="btn-action" onclick="calcAppend('^')">xʸ</button>
+
+            <button class="btn-action" onclick="calcAppend('(')">(</button>
+            <button class="btn-action" onclick="calcAppend(')')">)</button>
+            <button class="btn-action" onclick="calcAppend('π')">π</button>
+            <button class="btn-action" onclick="calcAppend('×')">×</button>
+
+            <button class="btn-action" onclick="calcAppend('7')">7</button>
+            <button class="btn-action" onclick="calcAppend('8')">8</button>
+            <button class="btn-action" onclick="calcAppend('9')">9</button>
+            <button class="btn-action" onclick="calcAppend('-')">-</button>
+
+            <button class="btn-action" onclick="calcAppend('4')">4</button>
+            <button class="btn-action" onclick="calcAppend('5')">5</button>
+            <button class="btn-action" onclick="calcAppend('6')">6</button>
+            <button class="btn-action" onclick="calcAppend('+')">+</button>
+
+            <button class="btn-action" onclick="calcAppend('1')">1</button>
+            <button class="btn-action" onclick="calcAppend('2')">2</button>
+            <button class="btn-action" onclick="calcAppend('3')">3</button>
+            <button class="btn-action" onclick="calcAppend('.')">.</button>
+
+            <button class="btn-action" onclick="calcAppend('0')" style="grid-column: span 3;">0</button>
+            <button class="btn-action" onclick="calcCompute()" style="background:#3fb950;">=</button>
+        </div>
+        <div class="steps-wrapper" id="calcResultBox"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Arithmetic &amp; Scientific Computation:</strong> Performs fundamental math operations following standard operator precedence (PEMDAS/BODMAS). Essential for solving quick numerical expressions in physics and algebra.</p>
+        </div>
+    </div>
+
+    <!-- Panel 11: Geometry & Trigonometry -->
+    <div id="geometryPanel" class="panel-card hidden">
+        <div class="input-group">
+            <label>Select Shape / Mode:</label>
+            <select id="geoShape" class="input-box" onchange="updateGeoFields()">
+                <option value="circle">Circle (Radius r)</option>
+                <option value="triangle">Triangle (Base b, Height h)</option>
+                <option value="sphere">Sphere 3D (Radius r)</option>
+                <option value="trig">Trigonometry (Angle θ in Degrees)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label id="geoLabel1">Radius r:</label>
+            <input type="number" id="geoVal1" class="input-box" value="5" oninput="runGeometry()">
+        </div>
+        <div class="input-group hidden" id="geoGroup2">
+            <label id="geoLabel2">Height h:</label>
+            <input type="number" id="geoVal2" class="input-box" value="8" oninput="runGeometry()">
+        </div>
+        <button class="btn-action" onclick="runGeometry()">Compute Geometry &amp; Trig ⚡</button>
+        <div class="steps-wrapper" id="geoSteps"></div>
+        <div class="lesson-explanation">
+            <h4>📖 شرح الدرس (Lesson Breakdown &amp; Theory):</h4>
+            <p><strong>Euclidean Geometry &amp; Trigonometry:</strong> Computes exact area, perimeter, 3D surface area/volume, and trigonometric ratios ($\sin\theta, \cos\theta, \tan\theta$) by converting degrees to radians ($\theta \times \frac{\pi}{180}$) <a href="guides/geometry.html" class="more-info-link">More Information</a>.</p>
+        </div>
+    </div>
+
+    <!-- ==================== 40 NEW PANELS (12..51) ==================== -->
+
+    <!-- 12. Linear 2x2 System -->
+    <div id="linearSysPanel" class="panel-card hidden">
+        <div class="panel-title">📐 2x2 Linear System (Cramer's Rule)</div>
+        <div class="input-group">
+            <label>Eq 1: a₁x + b₁y = c₁</label>
+            <div class="input-row-3">
+                <input type="number" id="lsA1" class="input-box" value="2" placeholder="a1">
+                <input type="number" id="lsB1" class="input-box" value="3" placeholder="b1">
+                <input type="number" id="lsC1" class="input-box" value="13" placeholder="c1">
+            </div>
+        </div>
+        <div class="input-group">
+            <label>Eq 2: a₂x + b₂y = c₂</label>
+            <div class="input-row-3">
+                <input type="number" id="lsA2" class="input-box" value="4" placeholder="a2">
+                <input type="number" id="lsB2" class="input-box" value="-1" placeholder="b2">
+                <input type="number" id="lsC2" class="input-box" value="5" placeholder="c2">
+            </div>
+        </div>
+        <button class="btn-action" onclick="runLinearSys()">Solve System (x, y) ⚡</button>
+        <div class="steps-wrapper" id="linearSysSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Uses Cramer's Rule determinants $D = a_1b_2 - a_2b_1$, $D_x$, and $D_y$ to find unique, infinite, or parallel no-solution intersections.</p></div>
+    </div>
+
+    <!-- 13. Cubic Solver -->
+    <div id="cubicPanel" class="panel-card hidden">
+        <div class="panel-title">🧊 Cubic Equation Solver (ax³ + bx² + cx + d = 0)</div>
+        <div class="input-group">
+            <label>Coefficients a, b, c, d:</label>
+            <div class="input-row">
+                <input type="number" id="cubA" class="input-box" value="1" placeholder="a">
+                <input type="number" id="cubB" class="input-box" value="-6" placeholder="b">
+            </div>
+            <div class="input-row" style="margin-top:6px;">
+                <input type="number" id="cubC" class="input-box" value="11" placeholder="c">
+                <input type="number" id="cubD" class="input-box" value="-6" placeholder="d">
+            </div>
+        </div>
+        <button class="btn-action" onclick="runCubic()">Solve Cubic Roots ⚡</button>
+        <div class="steps-wrapper" id="cubicSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Reduces the cubic to depressed form $t^3 + pt + q = 0$ via Vieta/Cardano substitution to extract all 3 real or complex conjugate roots.</p></div>
+    </div>
+
+    <!-- 14. Complex Numbers -->
+    <div id="complexPanel" class="panel-card hidden">
+        <div class="panel-title">🌀 Complex Number Arithmetic &amp; Polar</div>
+        <div class="input-group">
+            <label>z₁ = a + bi:</label>
+            <div class="input-row">
+                <input type="number" id="c1Re" class="input-box" value="3" placeholder="Real">
+                <input type="number" id="c1Im" class="input-box" value="4" placeholder="Imag">
+            </div>
+        </div>
+        <div class="input-group">
+            <label>z₂ = c + di:</label>
+            <div class="input-row">
+                <input type="number" id="c2Re" class="input-box" value="1" placeholder="Real">
+                <input type="number" id="c2Im" class="input-box" value="-2" placeholder="Imag">
+            </div>
+        </div>
+        <button class="btn-action" onclick="runComplex()">Compute Operations &amp; Polar ⚡</button>
+        <div class="steps-wrapper" id="complexSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes $z_1 + z_2$, $z_1 - z_2$, $z_1 \cdot z_2$, $z_1 / z_2$, modulus $|z| = \sqrt{a^2+b^2}$, and polar angle $\theta = \operatorname{atan2}(b, a)$.</p></div>
+    </div>
+
+    <!-- 15. 3D Vectors -->
+    <div id="vectorsPanel" class="panel-card hidden">
+        <div class="panel-title">🧭 3D Vector Algebra</div>
+        <div class="input-group">
+            <label>Vector A (x, y, z):</label>
+            <div class="input-row-3">
+                <input type="number" id="vAx" class="input-box" value="3">
+                <input type="number" id="vAy" class="input-box" value="-2">
+                <input type="number" id="vAz" class="input-box" value="5">
+            </div>
+        </div>
+        <div class="input-group">
+            <label>Vector B (x, y, z):</label>
+            <div class="input-row-3">
+                <input type="number" id="vBx" class="input-box" value="1">
+                <input type="number" id="vBy" class="input-box" value="4">
+                <input type="number" id="vBz" class="input-box" value="-2">
+            </div>
+        </div>
+        <button class="btn-action" onclick="runVectors()">Compute Dot, Cross &amp; Angle ⚡</button>
+        <div class="steps-wrapper" id="vectorsSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Evaluates $\mathbf{A}\cdot\mathbf{B}$, $\mathbf{A}\times\mathbf{B}$, Euclidean norms $|\mathbf{A}|, |\mathbf{B}|$, and the angle $\theta$ between them.</p></div>
+    </div>
+
+    <!-- 16. Prime Lab -->
+    <div id="primePanel" class="panel-card hidden">
+        <div class="panel-title">🔢 Prime Factorization &amp; Number Theory</div>
+        <div class="input-group">
+            <label>Positive Integer n:</label>
+            <input type="number" id="primeN" class="input-box" value="360" min="1" max="1000000000">
+        </div>
+        <button class="btn-action" onclick="runPrime()">Analyze Number ⚡</button>
+        <div class="steps-wrapper" id="primeSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Checks primality, decomposes $n$ into prime factors, counts total divisors $\tau(n)$, and computes Euler's totient $\phi(n)$.</p></div>
+    </div>
+
+    <!-- 17. GCD & LCM -->
+    <div id="gcdlcmPanel" class="panel-card hidden">
+        <div class="panel-title">🔗 GCD, LCM &amp; Euclidean Steps</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Integer A:</label><input type="number" id="gcdA" class="input-box" value="252"></div>
+                <div><label>Integer B:</label><input type="number" id="gcdB" class="input-box" value="105"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runGcdLcm()">Compute GCD &amp; LCM ⚡</button>
+        <div class="steps-wrapper" id="gcdlcmSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Uses Euclid's division algorithm $\gcd(a,b) = \gcd(b, a \bmod b)$ and $\operatorname{lcm}(a,b) = \frac{|ab|}{\gcd(a,b)}$.</p></div>
+    </div>
+
+    <!-- 18. Combinatorics -->
+    <div id="combinatoricsPanel" class="panel-card hidden">
+        <div class="panel-title">🎲 Permutations, Combinations &amp; Binomial</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Total n:</label><input type="number" id="combN" class="input-box" value="10" min="0" max="170"></div>
+                <div><label>Choose r:</label><input type="number" id="combR" class="input-box" value="3" min="0" max="170"></div>
+                <div><label>Prob p:</label><input type="number" id="combP" class="input-box" value="0.5" step="0.05" min="0" max="1"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runCombinatorics()">Compute nPr, nCr &amp; P(X=r) ⚡</button>
+        <div class="steps-wrapper" id="combinatoricsSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Calculates $nPr = \frac{n!}{(n-r)!}$, $nCr = \binom{n}{r}$, and exact Binomial probability $\binom{n}{r}p^r(1-p)^{n-r}$.</p></div>
+    </div>
+
+    <!-- 19. Sequences -->
+    <div id="sequencesPanel" class="panel-card hidden">
+        <div class="panel-title">📈 Arithmetic &amp; Geometric Sequences</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>First Term (a₁):</label><input type="number" id="seqA1" class="input-box" value="2"></div>
+                <div><label>Step / Ratio (d/r):</label><input type="number" id="seqD" class="input-box" value="3"></div>
+                <div><label>Terms (n):</label><input type="number" id="seqN" class="input-box" value="10" min="1" max="1000"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runSequences()">Analyze Both Series ⚡</button>
+        <div class="steps-wrapper" id="sequencesSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes the $n$-th term and partial sum $S_n$ for both Arithmetic ($a_n = a_1 + (n-1)d$) and Geometric ($a_n = a_1 r^{n-1}$) progressions.</p></div>
+    </div>
+
+    <!-- 20. Logarithm & Exponent -->
+    <div id="logarithmPanel" class="panel-card hidden">
+        <div class="panel-title">📊 Logarithm &amp; Exponential Lab</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Value x:</label><input type="number" id="logX" class="input-box" value="64"></div>
+                <div><label>Base b:</label><input type="number" id="logB" class="input-box" value="2"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runLogarithm()">Compute Logs &amp; Powers ⚡</button>
+        <div class="steps-wrapper" id="logarithmSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Uses change of base $\log_b(x) = \frac{\ln x}{\ln b}$, natural log $\ln(x)$, $\log_{10}(x)$, $b^x$, and $e^x$.</p></div>
+    </div>
+
+    <!-- 21. Polynomial Roots -->
+    <div id="polyEvalPanel" class="panel-card hidden">
+        <div class="panel-title">🎯 Polynomial Evaluator &amp; Newton Root</div>
+        <div class="input-group">
+            <label>Polynomial P(x):</label>
+            <input type="text" id="polyExp" class="input-box" value="x^3 - 2*x - 5">
+        </div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Evaluate at x:</label><input type="number" id="polyX" class="input-box" value="2"></div>
+                <div><label>Root Initial Guess x₀:</label><input type="number" id="polyGuess" class="input-box" value="2"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runPolyEval()">Evaluate &amp; Find Root ⚡</button>
+        <div class="steps-wrapper" id="polyEvalSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Evaluates $P(x)$ and applies Newton-Raphson iteration $x_{k+1} = x_k - \frac{P(x_k)}{P'(x_k)}$ with numerical derivatives.</p></div>
+    </div>
+
+    <!-- 22. Projectile Motion -->
+    <div id="projectilePanel" class="panel-card hidden">
+        <div class="panel-title">🚀 2D Projectile Trajectory</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Speed v₀ (m/s):</label><input type="number" id="projV" class="input-box" value="45"></div>
+                <div><label>Angle θ (°):</label><input type="number" id="projAngle" class="input-box" value="45"></div>
+                <div><label>Gravity g (m/s²):</label><input type="number" id="projG" class="input-box" value="9.81"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runProjectile()">Launch &amp; Calculate ⚡</button>
+        <div class="steps-wrapper" id="projectileSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes time of flight $T = \frac{2v_0\sin\theta}{g}$, max height $H = \frac{v_0^2\sin^2\theta}{2g}$, and horizontal range $R = \frac{v_0^2\sin(2\theta)}{g}$.</p></div>
+    </div>
+
+    <!-- 23. Optics & Lenses -->
+    <div id="opticsPanel" class="panel-card hidden">
+        <div class="panel-title">🔍 Thin Lens &amp; Snell's Law</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Focal Length f (cm):</label><input type="number" id="optF" class="input-box" value="15"></div>
+                <div><label>Object Dist dₒ (cm):</label><input type="number" id="optDo" class="input-box" value="30"></div>
+            </div>
+            <div class="input-row" style="margin-top:6px;">
+                <div><label>n₁ / n₂ (Refraction):</label><input type="number" id="optN1" class="input-box" value="1.0" step="0.05"></div>
+                <div><label>Angle θ₁ (°):</label><input type="number" id="optTh1" class="input-box" value="30"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runOptics()">Solve Lens &amp; Refraction ⚡</button>
+        <div class="steps-wrapper" id="opticsSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Applies the thin lens equation $\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i}$, magnification $M = -\frac{d_i}{d_o}$, and Snell's Law $n_1\sin\theta_1 = n_2\sin\theta_2$ ($n_2=1.5$ glass).</p></div>
+    </div>
+
+    <!-- 24. Waves & Sound -->
+    <div id="wavesPanel" class="panel-card hidden">
+        <div class="panel-title">🌊 Waves, Photons &amp; Doppler</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Freq f (Hz):</label><input type="number" id="wavF" class="input-box" value="440"></div>
+                <div><label>Speed v (m/s):</label><input type="number" id="wavV" class="input-box" value="343"></div>
+                <div><label>Source Vel vₛ (m/s):</label><input type="number" id="wavVs" class="input-box" value="30"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runWaves()">Analyze Wave &amp; Photon ⚡</button>
+        <div class="steps-wrapper" id="wavesSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Calculates wavelength $\lambda = v/f$, period $T = 1/f$, photon energy $E = hf$, and Doppler-shifted approaching frequency.</p></div>
+    </div>
+
+    <!-- 25. Ideal Gas & Thermo -->
+    <div id="thermoPanel" class="panel-card hidden">
+        <div class="panel-title">🔥 Ideal Gas Law &amp; Carnot Engine</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Moles n:</label><input type="number" id="thN" class="input-box" value="2"></div>
+                <div><label>Temp T_hot (K):</label><input type="number" id="thTh" class="input-box" value="500"></div>
+                <div><label>Volume V (L):</label><input type="number" id="thV" class="input-box" value="10"></div>
+            </div>
+            <div class="input-group" style="margin-top:6px;">
+                <label>Cold Reservoir T_cold (K) for Carnot:</label>
+                <input type="number" id="thTc" class="input-box" value="300">
+            </div>
+        </div>
+        <button class="btn-action" onclick="runThermo()">Compute Pressure &amp; Efficiency ⚡</button>
+        <div class="steps-wrapper" id="thermoSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Solves $P = \frac{nRT}{V}$ ($R = 0.08206\,\text{L}\cdot\text{atm/mol}\cdot\text{K}$) and Carnot max efficiency $\eta = 1 - \frac{T_c}{T_h}$.</p></div>
+    </div>
+
+    <!-- 26. Gravity & Orbits -->
+    <div id="gravityPanel" class="panel-card hidden">
+        <div class="panel-title">🪐 Universal Gravity &amp; Orbits</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Central Mass M (kg):</label><input type="text" id="gravM" class="input-box" value="5.972e24"></div>
+                <div><label>Orbit Radius r (m):</label><input type="text" id="gravR" class="input-box" value="6.771e6"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runGravity()">Compute Orbit &amp; Escape Vel ⚡</button>
+        <div class="steps-wrapper" id="gravitySteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Calculates orbital velocity $v_{orb} = \sqrt{\frac{GM}{r}}$, escape velocity $v_{esc} = \sqrt{2}v_{orb}$, surface $g$, and orbital period $T$.</p></div>
+    </div>
+
+    <!-- 27. Special Relativity -->
+    <div id="relativityPanel" class="panel-card hidden">
+        <div class="panel-title">⚡ Special Relativity (Lorentz)</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Velocity (fraction of c, 0–0.9999):</label><input type="number" id="relBeta" class="input-box" value="0.8" step="0.01" min="0" max="0.999999"></div>
+                <div><label>Proper Time Δt₀ (yrs):</label><input type="number" id="relTime" class="input-box" value="10"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runRelativity()">Compute Time Dilation &amp; γ ⚡</button>
+        <div class="steps-wrapper" id="relativitySteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes Lorentz factor $\gamma = \frac{1}{\sqrt{1-\beta^2}}$, dilated time $\Delta t = \gamma \Delta t_0$, length contraction $L = L_0/\gamma$, and relativistic energy.</p></div>
+    </div>
+
+    <!-- 28. Pendulum & SHM -->
+    <div id="pendulumPanel" class="panel-card hidden">
+        <div class="panel-title">🕰️ Pendulum &amp; Spring SHM</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Length L (m):</label><input type="number" id="penL" class="input-box" value="2"></div>
+                <div><label>Mass m (kg):</label><input type="number" id="penM" class="input-box" value="1.5"></div>
+                <div><label>Spring k (N/m):</label><input type="number" id="penK" class="input-box" value="50"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runPendulum()">Compute Oscillation ⚡</button>
+        <div class="steps-wrapper" id="pendulumSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Solves simple pendulum period $T_p = 2\pi\sqrt{L/g}$ and spring-mass period $T_s = 2\pi\sqrt{m/k}$.</p></div>
+    </div>
+
+    <!-- 29. Fluid Mechanics -->
+    <div id="fluidPanel" class="panel-card hidden">
+        <div class="panel-title">💧 Hydrostatic Pressure &amp; Flow</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Density ρ (kg/m³):</label><input type="number" id="flRho" class="input-box" value="1000"></div>
+                <div><label>Depth h (m):</label><input type="number" id="flH" class="input-box" value="15"></div>
+                <div><label>Pipe Vel v (m/s):</label><input type="number" id="flV" class="input-box" value="3"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runFluid()">Compute Pressure &amp; Bernoulli ⚡</button>
+        <div class="steps-wrapper" id="fluidSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes gauge pressure $P = \rho gh$, dynamic pressure $\frac{1}{2}\rho v^2$, and Torricelli efflux speed $\sqrt{2gh}$.</p></div>
+    </div>
+
+    <!-- 30. Nuclear Decay -->
+    <div id="nuclearPanel" class="panel-card hidden">
+        <div class="panel-title">☢️ Radioactive Decay &amp; Half-Life</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Initial N₀ (g):</label><input type="number" id="nucN0" class="input-box" value="100"></div>
+                <div><label>Half-Life t½:</label><input type="number" id="nucHalf" class="input-box" value="5.27"></div>
+                <div><label>Elapsed t:</label><input type="number" id="nucT" class="input-box" value="15"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runNuclear()">Compute Remaining Mass ⚡</button>
+        <div class="steps-wrapper" id="nuclearSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Applies exponential decay $N(t) = N_0 \left(\frac{1}{2}\right)^{t/t_{1/2}}$ and decay constant $\lambda = \frac{\ln 2}{t_{1/2}}$.</p></div>
+    </div>
+
+    <!-- 31. Astrophysics -->
+    <div id="astroPanel" class="panel-card hidden">
+        <div class="panel-title">🌌 Black Hole &amp; Stellar Luminosity</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Mass (Solar Masses M☉):</label><input type="number" id="astMass" class="input-box" value="10"></div>
+                <div><label>Star Temp T (K):</label><input type="number" id="astTemp" class="input-box" value="5778"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runAstro()">Compute Schwarzschild &amp; Wien ⚡</button>
+        <div class="steps-wrapper" id="astroSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes Schwarzschild event horizon $R_s = \frac{2GM}{c^2}$ and Wien's peak emission wavelength $\lambda_{max} = \frac{b}{T}$.</p></div>
+    </div>
+
+    <!-- 32. Ohm's Law -->
+    <div id="ohmsPanel" class="panel-card hidden">
+        <div class="panel-title">🔌 Ohm's Law &amp; DC Power</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Voltage V (Volts):</label><input type="number" id="ohmV" class="input-box" value="12"></div>
+                <div><label>Resistance R (Ω):</label><input type="number" id="ohmR" class="input-box" value="4"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runOhms()">Compute Current &amp; Power ⚡</button>
+        <div class="steps-wrapper" id="ohmsSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Calculates current $I = V/R$, electrical power $P = VI = I^2R$, and energy consumed over 1 hour (Wh).</p></div>
+    </div>
+
+    <!-- 33. Resistors -->
+    <div id="resistorsPanel" class="panel-card hidden">
+        <div class="panel-title">🎛️ Series &amp; Parallel Resistor Network</div>
+        <div class="input-group">
+            <label>Resistor Values in Ω (comma-separated):</label>
+            <input type="text" id="resList" class="input-box" value="100, 220, 470">
+        </div>
+        <button class="btn-action" onclick="runResistors()">Compute Equivalent R ⚡</button>
+        <div class="steps-wrapper" id="resistorsSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes $R_{series} = \sum R_i$ and $R_{parallel} = \left(\sum \frac{1}{R_i}\right)^{-1}$ for any number of resistors.</p></div>
+    </div>
+
+    <!-- 34. RC / RL / LC -->
+    <div id="rcCircuitPanel" class="panel-card hidden">
+        <div class="panel-title">⚡ RC, RL &amp; LC Resonance</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>R (Ω):</label><input type="number" id="rcR" class="input-box" value="1000"></div>
+                <div><label>C (µF):</label><input type="number" id="rcC" class="input-box" value="10"></div>
+                <div><label>L (mH):</label><input type="number" id="rcL" class="input-box" value="25"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runRcCircuit()">Analyze Time Constant &amp; f₀ ⚡</button>
+        <div class="steps-wrapper" id="rcCircuitSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Finds RC time constant $\tau = RC$, cutoff frequency $f_c = \frac{1}{2\pi RC}$, and LC resonant frequency $f_0 = \frac{1}{2\pi\sqrt{LC}}$.</p></div>
+    </div>
+
+    <!-- 35. Beam Load -->
+    <div id="beamPanel" class="panel-card hidden">
+        <div class="panel-title">🏗️ Structural Beam (Point Load)</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Span Length L (m):</label><input type="number" id="beamL" class="input-box" value="6"></div>
+                <div><label>Center Load P (kN):</label><input type="number" id="beamP" class="input-box" value="24"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runBeam()">Compute Shear &amp; Moment ⚡</button>
+        <div class="steps-wrapper" id="beamSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>For a simply supported beam with center point load: reactions $R_A=R_B=P/2$, max shear $V_{max}=P/2$, and max bending moment $M_{max} = \frac{PL}{4}$.</p></div>
+    </div>
+
+    <!-- 36. dB & Signal -->
+    <div id="dbGainPanel" class="panel-card hidden">
+        <div class="panel-title">📡 Decibels (dB) &amp; RF Wavelength</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>Power Ratio (P₂ / P₁):</label><input type="number" id="dbRatio" class="input-box" value="100"></div>
+                <div><label>RF Freq (MHz):</label><input type="number" id="dbFreq" class="input-box" value="2400"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runDbGain()">Compute dB &amp; Wavelength ⚡</button>
+        <div class="steps-wrapper" id="dbGainSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Converts linear power/voltage ratios to logarithmic decibels ($10\log_{10}(P_2/P_1)$) and computes free-space wavelength $\lambda = c/f$.</p></div>
+    </div>
+
+    <!-- 37. Logic Gates -->
+    <div id="logicGatesPanel" class="panel-card hidden">
+        <div class="panel-title">🔲 Digital Logic Gate Lab</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div>
+                    <label>Input A:</label>
+                    <select id="lgA" class="input-box" onchange="runLogicGates()"><option value="1">1 (HIGH)</option><option value="0">0 (LOW)</option></select>
+                </div>
+                <div>
+                    <label>Input B:</label>
+                    <select id="lgB" class="input-box" onchange="runLogicGates()"><option value="0">0 (LOW)</option><option value="1">1 (HIGH)</option></select>
+                </div>
+                <div>
+                    <label>Gate:</label>
+                    <select id="lgGate" class="input-box" onchange="runLogicGates()">
+                        <option value="ALL">ALL GATES</option>
+                        <option value="AND">AND</option>
+                        <option value="OR">OR</option>
+                        <option value="XOR">XOR</option>
+                        <option value="NAND">NAND</option>
+                        <option value="NOR">NOR</option>
+                        <option value="XNOR">XNOR</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runLogicGates()">Evaluate Logic ⚡</button>
+        <div class="steps-wrapper" id="logicGatesSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Evaluates Boolean logic gates instantaneously for digital circuit design and truth-table verification.</p></div>
+    </div>
+
+    <!-- 38. Molarity & Moles -->
+    <div id="molarPanel" class="panel-card hidden">
+        <div class="panel-title">🧪 Molarity &amp; Solution Dilution</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Mass m (g):</label><input type="number" id="molMass" class="input-box" value="58.44"></div>
+                <div><label>Molar Mass M:</label><input type="number" id="molMM" class="input-box" value="58.44"></div>
+                <div><label>Volume V (L):</label><input type="number" id="molV" class="input-box" value="0.5"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runMolar()">Compute Moles &amp; Molarity ⚡</button>
+        <div class="steps-wrapper" id="molarSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes moles $n = m/M$, molarity $C = n/V$, and target volume for a 1:10 dilution ($C_1V_1 = C_2V_2$).</p></div>
+    </div>
+
+    <!-- 39. pH & pOH -->
+    <div id="phCalcPanel" class="panel-card hidden">
+        <div class="panel-title">⚗️ Acid-Base pH &amp; pOH Calculator</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div>
+                    <label>Input Type:</label>
+                    <select id="phMode" class="input-box">
+                        <option value="ph">pH Value</option>
+                        <option value="h">[H⁺] (mol/L)</option>
+                        <option value="oh">[OH⁻] (mol/L)</option>
+                    </select>
+                </div>
+                <div><label>Value:</label><input type="text" id="phVal" class="input-box" value="3.5"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runPhCalc()">Compute Equilibrium ⚡</button>
+        <div class="steps-wrapper" id="phCalcSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Uses $\text{pH} = -\log_{10}[H^+]$ and $\text{pH} + \text{pOH} = 14$ at $25^\circ\text{C}$ to classify acidic, neutral, and basic solutions.</p></div>
+    </div>
+
+    <!-- 40. Molar Mass Formula Parser -->
+    <div id="chemBalancePanel" class="panel-card hidden">
+        <div class="panel-title">🧬 Chemical Formula Molar Mass Parser</div>
+        <div class="input-group">
+            <label>Chemical Formula (supports parentheses, e.g. Ca(OH)2, H2SO4, C6H12O6):</label>
+            <input type="text" id="chemFormula" class="input-box" value="C6H12O6">
+        </div>
+        <button class="btn-action" onclick="runChemBalance()">Parse &amp; Compute Mass ⚡</button>
+        <div class="steps-wrapper" id="chemBalanceSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Parses IUPAC chemical formulas and sums standard atomic weights (g/mol) with element-by-element mass percentage breakdown.</p></div>
+    </div>
+
+    <!-- 41. Electrochemistry (Nernst) -->
+    <div id="nernstPanel" class="panel-card hidden">
+        <div class="panel-title">🔋 Nernst Equation &amp; Gibbs Energy</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>E° Cell (V):</label><input type="number" id="nerE0" class="input-box" value="1.10" step="0.01"></div>
+                <div><label>Electrons n:</label><input type="number" id="nerN" class="input-box" value="2" min="1"></div>
+                <div><label>Quotient Q:</label><input type="number" id="nerQ" class="input-box" value="0.01" step="0.01"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runNernst()">Compute Cell Potential E ⚡</button>
+        <div class="steps-wrapper" id="nernstSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Applies $E = E^\circ - \frac{0.05916}{n}\log_{10}(Q)$ at $298\,\text{K}$ and $\Delta G = -nFE$ to test spontaneity.</p></div>
+    </div>
+
+    <!-- 42. DNA & RNA Bio-Tool -->
+    <div id="dnaToolPanel" class="panel-card hidden">
+        <div class="panel-title">🧬 DNA / RNA Transcriber &amp; GC%</div>
+        <div class="input-group">
+            <label>DNA Sequence (A, T, C, G):</label>
+            <input type="text" id="dnaSeq" class="input-box" value="ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG">
+        </div>
+        <button class="btn-action" onclick="runDnaTool()">Transcribe &amp; Analyze ⚡</button>
+        <div class="steps-wrapper" id="dnaToolSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Generates complementary DNA strand, transcribes to mRNA ($T \to U$), calculates GC% stability, and translates start/stop codons.</p></div>
+    </div>
+
+    <!-- 43. Michaelis-Menten Enzymes -->
+    <div id="enzymePanel" class="panel-card hidden">
+        <div class="panel-title">🧫 Michaelis-Menten Enzyme Kinetics</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>V_max:</label><input type="number" id="enzVmax" class="input-box" value="100"></div>
+                <div><label>K_m (mM):</label><input type="number" id="enzKm" class="input-box" value="5"></div>
+                <div><label>[S] (mM):</label><input type="number" id="enzS" class="input-box" value="10"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runEnzyme()">Compute Reaction Rate v ⚡</button>
+        <div class="steps-wrapper" id="enzymeSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes reaction velocity $v = \frac{V_{max}[S]}{K_m + [S]}$, saturation percentage, and Lineweaver-Burk reciprocals.</p></div>
+    </div>
+
+    <!-- 44. Base Converter -->
+    <div id="baseConvPanel" class="panel-card hidden">
+        <div class="panel-title">💻 Number Base Converter (BIN/OCT/DEC/HEX)</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div>
+                    <label>Input Base:</label>
+                    <select id="baseFrom" class="input-box">
+                        <option value="10">Decimal (10)</option>
+                        <option value="2">Binary (2)</option>
+                        <option value="16">Hexadecimal (16)</option>
+                        <option value="8">Octal (8)</option>
+                    </select>
+                </div>
+                <div><label>Value:</label><input type="text" id="baseVal" class="input-box" value="255"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runBaseConv()">Convert All Bases ⚡</button>
+        <div class="steps-wrapper" id="baseConvSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Converts integers cleanly across Binary, Octal, Decimal, and Hexadecimal representations for low-level programming.</p></div>
+    </div>
+
+    <!-- 45. Bitwise Lab -->
+    <div id="bitwisePanel" class="panel-card hidden">
+        <div class="panel-title">⚙️ Bitwise &amp; Shift Visualizer</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Int A:</label><input type="number" id="bitA" class="input-box" value="42"></div>
+                <div><label>Int B:</label><input type="number" id="bitB" class="input-box" value="15"></div>
+                <div><label>Shift k:</label><input type="number" id="bitShift" class="input-box" value="2" min="0" max="16"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runBitwise()">Compute Bitwise Ops ⚡</button>
+        <div class="steps-wrapper" id="bitwiseSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Evaluates `&amp;` (AND), `|` (OR), `^` (XOR), `&lt;&lt;` (Left Shift), and `&gt;&gt;` (Right Shift) with padded binary representation.</p></div>
+    </div>
+
+    <!-- 46. IPv4 Subnet -->
+    <div id="subnetPanel" class="panel-card hidden">
+        <div class="panel-title">🌐 IPv4 CIDR Subnet Calculator</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div><label>IPv4 Address:</label><input type="text" id="subIp" class="input-box" value="192.168.1.45"></div>
+                <div><label>CIDR Prefix (/0–/32):</label><input type="number" id="subCidr" class="input-box" value="24" min="0" max="32"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runSubnet()">Calculate Subnet ⚡</button>
+        <div class="steps-wrapper" id="subnetSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes subnet mask, wildcard mask, network address, broadcast address, usable host range, and total usable IPs.</p></div>
+    </div>
+
+    <!-- 47. Color Lab -->
+    <div id="colorLabPanel" class="panel-card hidden">
+        <div class="panel-title">🎨 Color Converter &amp; WCAG Contrast</div>
+        <div id="colorPreview" class="color-preview-bar" style="background:#00f0ff; color:#05070f;">#00F0FF</div>
+        <div class="input-group">
+            <label>HEX Color (e.g. #00f0ff):</label>
+            <input type="text" id="colorHex" class="input-box" value="#00f0ff" oninput="runColorLab()">
+        </div>
+        <button class="btn-action" onclick="runColorLab()">Analyze Color &amp; Contrast ⚡</button>
+        <div class="steps-wrapper" id="colorLabSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Converts HEX to RGB, HSL, complementary hue, and calculates WCAG relative luminance contrast against white and black.</p></div>
+    </div>
+
+    <!-- 48. Cipher & Hash -->
+    <div id="cryptoHashPanel" class="panel-card hidden">
+        <div class="panel-title">🔐 Cipher &amp; SHA-256 Hash Lab</div>
+        <div class="input-group">
+            <label>Input Text:</label>
+            <input type="text" id="crypText" class="input-box" value="Apex Science Engine">
+        </div>
+        <div class="input-group">
+            <label>Caesar Shift (0–25):</label>
+            <input type="number" id="crypShift" class="input-box" value="3" min="0" max="25">
+        </div>
+        <button class="btn-action" onclick="runCryptoHash()">Encode, Encrypt &amp; Hash ⚡</button>
+        <div class="steps-wrapper" id="cryptoHashSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Computes Caesar Cipher, Base64 encoding, and a real cryptographic SHA-256 digest using the browser's `crypto.subtle` API.</p></div>
+    </div>
+
+    <!-- 49. Compound ROI -->
+    <div id="compoundPanel" class="panel-card hidden">
+        <div class="panel-title">💰 Compound Interest &amp; ROI</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Principal ($):</label><input type="number" id="cmpP" class="input-box" value="5000"></div>
+                <div><label>Annual Rate (%):</label><input type="number" id="cmpR" class="input-box" value="8" step="0.1"></div>
+                <div><label>Years t:</label><input type="number" id="cmpT" class="input-box" value="10"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runCompound()">Compute Growth ⚡</button>
+        <div class="steps-wrapper" id="compoundSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Compares annual vs. monthly vs. continuous ($Pe^{rt}$) compounding and calculates total ROI percentage.</p></div>
+    </div>
+
+    <!-- 50. Loan EMI -->
+    <div id="loanPanel" class="panel-card hidden">
+        <div class="panel-title">🏦 Loan &amp; Mortgage EMI Calculator</div>
+        <div class="input-group">
+            <div class="input-row-3">
+                <div><label>Loan Amount:</label><input type="number" id="loanP" class="input-box" value="100000"></div>
+                <div><label>Annual Rate (%):</label><input type="number" id="loanR" class="input-box" value="6.5" step="0.1"></div>
+                <div><label>Years:</label><input type="number" id="loanY" class="input-box" value="15"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runLoan()">Compute Monthly EMI ⚡</button>
+        <div class="steps-wrapper" id="loanSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Uses standard amortization $\text{EMI} = P\frac{r(1+r)^n}{(1+r)^n - 1}$ to compute monthly payment, total interest, and total payoff.</p></div>
+    </div>
+
+    <!-- 51. Unit Pro -->
+    <div id="unitProPanel" class="panel-card hidden">
+        <div class="panel-title">⚖️ Multi-Category Unit Pro</div>
+        <div class="input-group">
+            <div class="input-row">
+                <div>
+                    <label>Category:</label>
+                    <select id="uProCat" class="input-box" onchange="runUnitPro()">
+                        <option value="temp">Temperature (°C → °F, K)</option>
+                        <option value="mass">Mass (kg → lb, oz, g)</option>
+                        <option value="speed">Speed (km/h → m/s, mph, Mach)</option>
+                        <option value="energy">Energy (J → kJ, cal, Wh, eV)</option>
+                        <option value="data">Data (GB → MB, KB, GiB, bits)</option>
+                    </select>
+                </div>
+                <div><label>Value:</label><input type="number" id="uProVal" class="input-box" value="25" oninput="runUnitPro()"></div>
+            </div>
+        </div>
+        <button class="btn-action" onclick="runUnitPro()">Convert Units ⚡</button>
+        <div class="steps-wrapper" id="unitProSteps"></div>
+        <div class="lesson-explanation"><h4>📖 شرح الدرس (Theory):</h4><p>Instant multi-domain scientific unit conversions across Thermodynamics, Mechanics, Energy, and Computing.</p></div>
+    </div>
+
+</div>
+
+<div style="margin-top: 30px; text-align: center;">
+    <a href="my_project/ok.html" class="more-info-link ok">Apex History</a>
+</div>
+
+<div id="toastMsg" class="toast-msg"></div>
+
+<footer class="site-footer">
+    <div class="footer-status">
+        <span class="status-dot"></span>
+        <span>online - building something</span>
+    </div>
+    <div class="footer-copy">© 2026 Apex Science Engine</div>
+    <div class="footer-tag">// built with logic &amp; curiosity</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
