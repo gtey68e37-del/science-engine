@@ -2820,7 +2820,7 @@ function aiEvaluateWarReparationsAndPeace(nid, n, owned, st) {
       aiSetEmbargo(eid, nid, false);
 
       if (typeof addWarChronicle === 'function') {
-        addWarChronicle(`${n.name || nid} & ${en.name || eid} signed a peace treaty (Turn ${curTurn}).`);
+        addWarChronicle('🕊️', 'معاهدة سلام', 'Peace Treaty', `وقّعت ${n.nameAr || n.name || nid} و${en.nameAr || en.name || eid} معاهدة سلام (الدور ${curTurn})`, `${n.name || nid} & ${en.name || eid} signed a peace treaty (Turn ${curTurn}).`);
       }
     }
   }
@@ -2998,7 +2998,7 @@ function aiApplyPostBattleEffects(m, toP, attN, captured) {
     }
 
     if (typeof addWarChronicle === 'function' && (toP.econ || 0) >= 600) {
-      addWarChronicle(`${attN.name || attId} captured ${toP.name || ('Province #' + toP.idx)}.`);
+      addWarChronicle('🚩', 'سقوط مقاطعة كبرى', 'Major Province Captured', `سيطرت ${attN.nameAr || attN.name || attId} على ${toP.nameAr || toP.name || ('مقاطعة #' + toP.idx)}`, `${attN.name || attId} captured ${toP.name || ('Province #' + toP.idx)}.`);
     }
   }
 }
@@ -3098,7 +3098,7 @@ const AI_ARTILLERY_SUPPORT_CONFIG = {
 
 function aiCanUseTacticalSuppression(n) {
   if (!n) return false;
-  const tech = n.tech || 1;
+  const tech = (n.tech && typeof n.tech === 'object') ? ((n.tech.mil || 0) + (n.tech.ind || 0)) : (Number(n.tech) || 1);
   return tech >= AI_ARTILLERY_SUPPORT_CONFIG.minTechLevel && (n.gold || 0) >= 6500;
 }
 

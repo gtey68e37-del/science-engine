@@ -931,7 +931,7 @@
       p.pop = Math.max(40000, Math.round(p.pop * 0.70));
       p.infra = 1;
       p.stability = Math.max(10, p.stability - 25);
-      if (p.buildings) { p.buildings.fort = 0; p.buildings.workshop = Math.max(0, (p.buildings.workshop || 0) - 1); }
+      if (p.buildings) { p.buildings.fort = 0; p.buildings.workshop = Math.max(0, (p.buildings.workshop || 0) - 1); p.buildings.factory = Math.max(0, (p.buildings.factory || 0) - 1); }
       p.fallout = 5;
       if (p.owner && n.relations) {
         n.relations[p.owner] = (n.relations[p.owner] || 0) - 35;
@@ -1165,11 +1165,11 @@ function getPlayerStrategicCounts() {
     totalEcon += p.econ || 0;
     totalTroops += p.troops || 0;
     if (p.oil > 0 || (p.buildings && ((p.buildings.oilRefinery || 0) + (p.buildings.refinery || 0)) > 0)) oilSites++;
-    if (p.terrain === 'desert' || p.terrain === 'plains' || (p.buildings && p.buildings.factory > 0)) {
+    if (p.terrain === 'desert' || p.terrain === 'plains' || (p.buildings && ((p.buildings.factory || 0) + (p.buildings.workshop || 0)) > 0)) {
       if (p.econ >= 2000) gasSites++;
     }
     if (p.buildings) {
-      if (p.buildings.factory > 0) factories += p.buildings.factory;
+      if ((p.buildings.factory || 0) + (p.buildings.workshop || 0) > 0) factories += (p.buildings.factory || 0) + (p.buildings.workshop || 0);
       if (p.buildings.farm > 0) farms += p.buildings.farm;
       if (p.buildings.port > 0) ports += p.buildings.port;
       if (p.buildings.fort > 0) forts += p.buildings.fort;
@@ -1573,7 +1573,7 @@ function openIntelligenceModal() {
     strategicState.intelReports[tid] = {
       gold: Math.round(tn.gold || 0),
       oil: Math.round(tn.oil || 0),
-      tech: typeof getNationTechLevel === 'function' ? getNationTechLevel(tid) : 1
+      tech: typeof getNationTechLevel === 'function' ? getNationTechLevel(tn).toFixed(2) : 1
     };
     saveStrategicState();
     playSound('click');
@@ -3009,6 +3009,16 @@ function injectTopHudQuickHubButton() {
   qBtn.title = seTr('القيادة الاستراتيجية', 'Strategic Command');
   qBtn.onclick = openStrategicOverviewHubModal;
   menuBtn.parentElement.insertBefore(qBtn, menuBtn);
+
+  if (!document.getElementById('btn-se-emergency') && typeof openEmergencyProtocolsModal === 'function') {
+    const emBtn = document.createElement('button');
+    emBtn.id = 'btn-se-emergency';
+    emBtn.className = 'btn-action bg-rose-800/90 hover:bg-rose-700 border border-rose-500/40 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs shadow';
+    emBtn.textContent = '🚨';
+    emBtn.title = seTr('بروتوكولات الطوارئ', 'Emergency Protocols');
+    emBtn.onclick = openEmergencyProtocolsModal;
+    menuBtn.parentElement.insertBefore(emBtn, menuBtn);
+  }
 }
 
 const _origInjectHub = injectStrategicHubButton;
