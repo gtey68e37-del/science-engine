@@ -72,8 +72,21 @@ body.light-mode .drawer-item {
 
 body.light-mode .theme-bar,
 body.light-mode .engine-badge,
-body.light-mode .footer-status {
+body.light-mode .footer-status,
+body.light-mode .cat-chip {
     background: rgba(15, 23, 42, 0.05);
+    color: #334155;
+}
+
+body.light-mode select.input-box option {
+    background: #ffffff;
+    color: #0f172a;
+}
+
+body.light-mode .punnett-table td,
+body.light-mode .punnett-table th {
+    border-color: rgba(15, 23, 42, 0.18);
+    color: #0f172a;
 }
 
 /* Lite / Performance Mode (الوضع المخفف) */
@@ -147,7 +160,7 @@ body {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 540px;
+    max-width: 560px;
     background: var(--bg-card);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
@@ -249,7 +262,7 @@ body {
     padding: 6px 10px;
     border-radius: 999px;
     letter-spacing: 0.4px;
-    max-width: 190px;
+    max-width: 210px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -279,7 +292,7 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    width: 315px;
+    width: 325px;
     max-width: 88vw;
     height: 100vh;
     background: rgba(10, 15, 28, 0.97);
@@ -518,6 +531,41 @@ body {
     box-shadow: 0 0 10px currentColor;
 }
 
+/* Category Filter Bar */
+.cat-filter-bar {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.cat-chip {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.cat-chip:hover {
+    border-color: var(--primary);
+    color: var(--text-main);
+}
+
+.cat-chip.active {
+    background: linear-gradient(135deg, var(--accent), var(--primary));
+    color: #fff;
+    border-color: transparent;
+}
+
 /* Live Quick Search Bar Above Grid */
 .quick-search-wrap {
     display: flex;
@@ -559,7 +607,7 @@ body {
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     margin-bottom: 16px;
-    max-height: 158px;
+    max-height: 170px;
     overflow-y: auto;
     padding: 4px 4px 6px 2px;
     border-radius: 14px;
@@ -574,11 +622,12 @@ body {
     color: var(--text-sub);
     padding: 9px 4px;
     border-radius: 12px;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     text-align: center;
+    line-height: 1.25;
 }
 
 .tab-btn:hover {
@@ -647,18 +696,29 @@ body {
     gap: 6px;
 }
 
+.input-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
 .input-box {
     width: 100%;
     background: var(--bg-input);
     border: 1px solid var(--border);
     border-radius: 10px;
     color: var(--primary);
-    padding: 10px 12px;
-    font-size: 13px;
+    padding: 10px 11px;
+    font-size: 12.5px;
     font-family: var(--font-code);
     outline: none;
     user-select: text;
     transition: border-color 0.22s, box-shadow 0.22s;
+}
+
+textarea.input-box {
+    resize: vertical;
+    line-height: 1.45;
 }
 
 .input-box:focus {
@@ -740,6 +800,31 @@ select.input-box option {
     user-select: text;
 }
 
+.step-code pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-code);
+    font-size: 11px;
+    margin: 0;
+}
+
+.punnett-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4px;
+    text-align: center;
+    font-family: var(--font-code);
+}
+.punnett-table th, .punnett-table td {
+    border: 1px solid var(--border-bright);
+    padding: 6px;
+    font-size: 12px;
+}
+.punnett-table th {
+    color: var(--primary);
+    background: rgba(0, 240, 255, 0.08);
+}
+
 .canvas-holder {
     position: relative;
     border-radius: 12px;
@@ -747,6 +832,10 @@ select.input-box option {
     border: 1px solid var(--border-bright);
     background: #02040a;
     margin-top: 10px;
+}
+
+body.light-mode .canvas-holder {
+    background: #f8fafc;
 }
 
 canvas.display-canvas {
@@ -759,6 +848,13 @@ canvas.display-canvas {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 6px;
+    margin-bottom: 10px;
+}
+
+.matrix-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
     margin-bottom: 10px;
 }
 
@@ -896,7 +992,7 @@ canvas.display-canvas {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 540px;
+    max-width: 560px;
     margin: 22px auto 6px;
     padding: 0 4px;
     display: flex;
@@ -950,7 +1046,6 @@ a.more-info-link.ok:active {
     transform: translateY(0) scale(0.985);
 }
 
-/* الزوايا التكتيكية العسكرية */
 .ok-corner {
     position: absolute;
     width: 11px;
@@ -965,7 +1060,6 @@ a.more-info-link.ok:active {
 .ok-bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; border-bottom-left-radius: 5px; }
 .ok-br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; border-bottom-right-radius: 5px; }
 
-/* لمعة معدنية متحركة */
 .ok-shimmer {
     position: absolute;
     top: 0;
@@ -990,7 +1084,6 @@ a.more-info-link.ok:active {
     45%, 100% { left: 165%; }
 }
 
-/* شعار المعركة */
 .ok-emblem {
     position: relative;
     flex-shrink: 0;
@@ -1011,7 +1104,6 @@ a.more-info-link.ok:active {
     transform: rotate(-6deg) scale(1.06);
 }
 
-/* النصوص */
 .ok-content {
     flex: 1;
     min-width: 0;
@@ -1068,7 +1160,6 @@ a.more-info-link.ok:active {
     max-width: 100%;
 }
 
-/* زر الدخول */
 .ok-play {
     flex-shrink: 0;
     display: inline-flex;
@@ -1101,19 +1192,16 @@ a.more-info-link.ok:active {
     transform: translateX(3px);
 }
 
-/* توافق مع الوضع الأبيض */
 body.light-mode .ok,
 body.light-mode a.more-info-link.ok {
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25), 0 0 18px rgba(217, 119, 6, 0.18);
 }
 
-/* توافق مع الوضع المخفف */
 body.lite-mode .ok-shimmer,
 body.lite-mode .ok-pulse {
     animation: none !important;
 }
 
-/* للشاشات الصغيرة جداً */
 @media (max-width: 400px) {
     .ok,
     a.more-info-link.ok {
