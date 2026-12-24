@@ -7,16 +7,16 @@
 const RENDER_CONFIG = {
   maxDpr: 1.5,
   mobileMaxDpr: 1.25,
-  cacheRebuildDelayMs: 55,
+  cacheRebuildDelayMs: 32,
   minZoom: 0.65,
   maxZoom: 20,
   focusDefaultZoom: 2.7,
   focusDurationMs: 420,
   resetDurationMs: 380,
-  viewportPaddingWorld: 80,
+  viewportPaddingWorld: 240,
   fpsSampleWindow: 30,
-  lowFpsThreshold: 26,
-  highFpsThreshold: 45,
+  lowFpsThreshold: 12,
+  highFpsThreshold: 22,
   enableOceanAmbient: true,
   enableTerrainHints: true,
   enableFrontlineGlow: true,
@@ -213,21 +213,35 @@ const IDEOLOGY_PALETTE = {
   monarchy: '#a8842c',
   republic: '#2e6e68',
   communism: '#8f3026',
-  fascism: '#484852'
+  fascism: '#484852',
+  theocracy: '#226b48',
+  technocracy: '#0284c7',
+  mercantilism: '#b45309'
 };
 
 const TERRAIN_PALETTE = {
-  plains: '#446b26',
-  desert: '#a67232',
-  mountain: '#524e4a',
-  forest: '#234f2c',
-  arctic: '#8ab4cc'
+  plains: '#4d7c3f',
+  fertile: '#2e8544',
+  river: '#2a7f4f',
+  steppe: '#8b914c',
+  desert: '#c8a165',
+  mountain: '#6c6f75',
+  forest: '#2b5d33',
+  jungle: '#1b502b',
+  arctic: '#d8e4ec'
 };
 
 const INFRA_PALETTE = ['#334155', '#3b82f6', '#6366f1', '#a855f7', '#eab308'];
 
 function getProvinceFill(p) {
   if (!p) return '#475569';
+
+  if (state.mapMode === 'satellite') {
+    const n = state.nations[p.owner];
+    const base = (n && n.color) || '#475569';
+    if (typeof rcHexToRgb === 'function') { const rgb = rcHexToRgb(base); return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.32)`; }
+    return base;
+  }
 
   if (state.mapMode === 'political') {
     const n = state.nations[p.owner];
@@ -299,15 +313,46 @@ function getProvinceSecondaryTint(p) {
 
 // ==================== STATIC MAP CACHE BUILDER ====================
 function drawStaticOceanBackdrop(cctx, vw, vh) {
-  const cx = vw * 0.5;
-  const cy = vh * 0.5;
-  const maxR = Math.max(vw, vh) * 0.88;
+  const cx = vw * 0.5, cy = vh * 0.5, maxR = Math.max(vw, vh) * 0.88;
+  const eraPal = (typeof ERA_SHAPE_PALETTES !== 'undefined' && ERA_SHAPE_PALETTES[state.scenario]) || null;
+  const seaTint = (eraPal && eraPal.seaTint) || '#071b2e';
   const seaGrad = cctx.createRadialGradient(cx, cy, 40, cx, cy, maxR);
-  seaGrad.addColorStop(0, '#0f2b4f');
-  seaGrad.addColorStop(0.55, '#091b35');
-  seaGrad.addColorStop(1, '#050f1e');
-  cctx.fillStyle = seaGrad;
-  cctx.fillRect(0, 0, vw, vh);
+  if (typeof rcShadeHex === 'function') {
+    seaGrad.addColorStop(0, rcShadeHex(seaTint, 0.22, 1));
+    seaGrad.addColorStop(0.55, seaTint);
+    seaGrad.addColorStop(1, rcShadeHex(seaTint, -0.35, 1));
+  } else {
+    seaGrad.addColorStop(0, '#0f2b4f'); seaGrad.addColorStop(0.55, '#091b35'); seaGrad.addColorStop(1, '#050f1e');
+  }
+  cctx.fillStyle = seaGrad; cctx.fillRect(0, 0, vw, vh);
+}
+
+const REAL_WORLD_RIVERS = [
+  [[32.6,0.4],[31.6,4.8],[31.6,9.5],[32.5,15.6],[33.9,19.2],[31.8,22.0],[32.9,24.1],[32.6,25.7],[31.2,27.2],[30.7,28.1],[31.2,30.0],[30.0,31.3]],
+  [[31.2,30.0],[31.4,30.6],[31.8,31.5]],
+  [[-73.2,-3.7],[-69.9,-4.2],[-64.8,-3.4],[-60.0,-3.1],[-55.0,-2.4],[-49.8,-0.2]],
+  [[25.2,-0.5],[22.0,2.0],[18.5,0.8],[15.3,-4.3],[12.3,-6.0]],
+  [[41.0,37.9],[44.4,33.3],[47.8,30.5],[48.5,29.9]],
+  [[38.5,37.0],[40.5,35.2],[44.2,32.0],[47.8,30.5]],
+  [[-95.2,47.2],[-93.2,44.9],[-90.2,38.6],[-90.0,35.1],[-91.2,30.4],[-89.2,29.1]],
+  [[8.5,48.0],[13.5,48.5],[16.4,48.2],[19.0,47.5],[20.5,44.8],[26.1,44.0],[29.6,45.2]],
+  [[32.5,57.2],[38.0,57.8],[44.0,56.3],[49.1,55.8],[46.0,51.5],[44.5,48.7],[48.0,46.3]],
+  [[78.2,30.1],[80.4,26.4],[83.0,25.3],[85.1,25.6],[88.4,22.6],[90.4,22.0]],
+  [[96.0,33.0],[102.0,28.0],[106.5,29.6],[111.3,30.7],[114.3,30.6],[118.8,32.1],[121.8,31.2]]
+];
+
+function drawRealWorldRivers(cctx, invK) {
+  if (!projection || (state.mapMode !== 'terrain' && state.mapMode !== 'political' && state.mapMode !== 'satellite')) return;
+  const isTerrain = state.mapMode === 'terrain';
+  cctx.save(); cctx.lineCap = 'round'; cctx.lineJoin = 'round';
+  if (isTerrain) {
+    cctx.strokeStyle = 'rgba(46,133,68,0.58)'; cctx.lineWidth = Math.max(2.6 * invK, 4.4);
+    REAL_WORLD_RIVERS.forEach(pts => { cctx.beginPath(); pts.forEach((pt,i) => { const xy = projection(pt); if (xy) { if (i===0) cctx.moveTo(xy[0],xy[1]); else cctx.lineTo(xy[0],xy[1]); } }); cctx.stroke(); });
+  }
+  cctx.strokeStyle = isTerrain ? 'rgba(56,189,248,0.94)' : (state.mapMode === 'satellite' ? 'rgba(56,189,248,0.45)' : 'rgba(56,189,248,0.34)');
+  cctx.lineWidth = Math.max(0.95 * invK, isTerrain ? 1.9 : 1.0);
+  REAL_WORLD_RIVERS.forEach(pts => { cctx.beginPath(); pts.forEach((pt,i) => { const xy = projection(pt); if (xy) { if (i===0) cctx.moveTo(xy[0],xy[1]); else cctx.lineTo(xy[0],xy[1]); } }); cctx.stroke(); });
+  cctx.restore();
 }
 
 function drawStaticGraticuleAndSeaZones(cctx, invK, vpBounds) {
@@ -465,63 +510,47 @@ function drawStaticCapitals(cctx, invK, vpBounds) {
 function drawStaticNationLabels(cctx, invK, vpBounds) {
   const nationClusters = {};
   for (let i = 0; i < state.provinces.length; i++) {
-    const p = state.provinces[i];
-    if (!p || p.isSea || !p.centroid) continue;
+    const p = state.provinces[i]; if (!p || p.isSea || !p.centroid) continue;
     let cl = nationClusters[p.owner];
-    if (!cl) {
-      cl = nationClusters[p.owner] = {
-        sumX: 0,
-        sumY: 0,
-        area: 0,
-        count: 0,
-        minX: Infinity,
-        maxX: -Infinity
-      };
-    }
-    const w = Math.max(10, p.areaShare || 10);
-    cl.sumX += p.centroid[0] * w;
-    cl.sumY += p.centroid[1] * w;
-    cl.area += w;
-    cl.count++;
-    if (p.centroid[0] < cl.minX) cl.minX = p.centroid[0];
-    if (p.centroid[0] > cl.maxX) cl.maxX = p.centroid[0];
+    if (!cl) cl = nationClusters[p.owner] = { sumX:0, sumY:0, sumXX:0, sumYY:0, sumXY:0, area:0, count:0, minX:Infinity, maxX:-Infinity, minY:Infinity, maxY:-Infinity };
+    const w = Math.max(10, p.areaShare || 10), x = p.centroid[0], y = p.centroid[1];
+    cl.sumX += x*w; cl.sumY += y*w; cl.sumXX += x*x*w; cl.sumYY += y*y*w; cl.sumXY += x*y*w; cl.area += w; cl.count++;
+    if (x < cl.minX) cl.minX = x; if (x > cl.maxX) cl.maxX = x; if (y < cl.minY) cl.minY = y; if (y > cl.maxY) cl.maxY = y;
   }
-
-  cctx.save();
-  cctx.textAlign = 'center';
-  cctx.textBaseline = 'middle';
-
-  const keys = Object.keys(nationClusters);
-  for (let i = 0; i < keys.length; i++) {
-    const nid = keys[i];
-    const cl = nationClusters[nid];
-    const n = state.nations[nid];
-    if (!n || cl.area <= 0) continue;
-
-    const cx = cl.sumX / cl.area;
-    const cy = cl.sumY / cl.area;
-    if (!isPointInViewport(cx, cy, {
-      x0: vpBounds.x0 - 140, y0: vpBounds.y0 - 140, x1: vpBounds.x1 + 140, y1: vpBounds.y1 + 140
-    })) continue;
-
-    const span = Math.max(Math.sqrt(cl.area) * 1.4, (cl.maxX - cl.minX) * 0.75);
-    if (span * transform.k < 15) continue;
-
-    const showName = span * transform.k >= 34;
-    const flagSize = Math.min(20 * invK, Math.max(7.5 * invK, span * 0.14));
-    cctx.font = `${flagSize}px sans-serif`;
-    cctx.fillText(n.flag || '🏳️', cx, cy - (showName ? flagSize * 0.65 : 0));
-
+  cctx.save(); cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
+  Object.keys(nationClusters).forEach(nid => {
+    const cl = nationClusters[nid], n = state.nations[nid]; if (!n || cl.area <= 0) return;
+    const cx = cl.sumX / cl.area, cy = cl.sumY / cl.area;
+    if (!isPointInViewport(cx, cy, { x0: vpBounds.x0 - 180, y0: vpBounds.y0 - 180, x1: vpBounds.x1 + 180, y1: vpBounds.y1 + 180 })) return;
+    const span = Math.max(Math.sqrt(cl.area) * 1.55, Math.hypot(Math.max(1, cl.maxX - cl.minX), Math.max(1, cl.maxY - cl.minY)) * 0.55);
+    if (span * transform.k < 15) return;
+    let angle = -0.14;
+    if (cl.count >= 2) {
+      const covXX = (cl.sumXX / cl.area) - cx*cx, covYY = (cl.sumYY / cl.area) - cy*cy, covXY = (cl.sumXY / cl.area) - cx*cy;
+      if (Math.abs(covXY) > 0.5 || Math.abs(covXX - covYY) > 1.0) { angle = Math.max(-0.52, Math.min(0.52, 0.5 * Math.atan2(2 * covXY, covXX - covYY))); if (Math.abs(angle) < 0.05) angle = -0.12; }
+    }
+    const showName = span * transform.k >= 28;
+    const flagSize = Math.min(22 * invK, Math.max(7.5 * invK, span * 0.12));
+    cctx.font = `${flagSize}px sans-serif`; cctx.fillText(n.flag || '🏳️', cx, cy - (showName ? flagSize * 0.85 : 0));
     if (showName) {
       const label = getNationName(nid).toUpperCase();
-      const fSize = Math.min(26 * invK, Math.max(5.5 * invK, Math.sqrt(cl.area) * 0.19));
-      cctx.font = `800 ${fSize}px Cinzel, Cairo, sans-serif`;
-      cctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-      cctx.fillText(label, cx + 0.9 * invK, cy + flagSize * 0.45 + 0.9 * invK);
-      cctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
-      cctx.fillText(label, cx, cy + flagSize * 0.45);
+      const boost = 1 + Math.min(0.55, Math.log1p(Math.max(0, cl.count - 1)) * 0.14);
+      const baseSize = Math.sqrt(cl.area) * 0.21 * boost;
+      const fSize = Math.min(34 * invK, Math.max(6.2 * invK, Math.min(baseSize, Math.max(baseSize * 0.72, (span * 0.85) / Math.max(3.2, label.length * 0.58)))));
+      cctx.save(); cctx.translate(cx, cy + flagSize * 0.2); cctx.rotate(angle);
+      cctx.font = `italic 800 ${fSize}px Cinzel, Cairo, Georgia, serif`; cctx.lineJoin = 'round'; cctx.miterLimit = 2;
+      cctx.lineWidth = Math.max(1.8 * invK, fSize * 0.19); cctx.strokeStyle = 'rgba(2,6,23,0.90)'; cctx.strokeText(label, 0, 0);
+      const isPlayer = nid === state.playerId;
+      cctx.fillStyle = isPlayer ? 'rgba(254,240,138,0.98)' : 'rgba(248,250,252,0.95)'; cctx.fillText(label, 0, 0);
+      if (span * transform.k >= 52) {
+        const lineW = Math.min(54 * invK, Math.max(16 * invK, label.length * fSize * 0.38));
+        cctx.strokeStyle = isPlayer ? 'rgba(253,224,71,0.72)' : 'rgba(226,232,240,0.32)';
+        cctx.lineWidth = (isPlayer ? 1.3 : 0.85) * invK;
+        cctx.beginPath(); cctx.moveTo(-lineW*0.5, fSize*0.62); cctx.lineTo(lineW*0.5, fSize*0.62); cctx.stroke();
+      }
+      cctx.restore();
     }
-  }
+  });
   cctx.restore();
 }
 
@@ -540,10 +569,12 @@ function drawStaticSeaLabels(cctx, invK, vpBounds) {
   cctx.restore();
 }
 
+let cacheTransform = { x: 0, y: 0, k: 1 };
 function rebuildStaticMapCache() {
   state.dirtyMap = false;
   state.lastCacheTime = performance.now();
   renderMetrics.cacheBuilds++;
+  cacheTransform = { x: transform.x, y: transform.y, k: Math.max(0.01, transform.k || 1) };
 
   const cctx = cacheCtx;
   const vw = Math.max(320, window.innerWidth || 800);
@@ -561,18 +592,33 @@ function rebuildStaticMapCache() {
   cctx.scale(transform.k, transform.k);
   const invK = 1 / Math.max(0.1, transform.k);
 
+  if (window.satelliteImg && window.satelliteImg.complete && window.satelliteImg.naturalWidth > 0) {
+    const cal = window.SAT_CALIBRATION || { ix: 46.4, iy: -28.6, iw: 1956.6, ih: 1040.3 };
+    const dx = cal.ix + (window.satUserOffsetX || 0), dy = cal.iy + (window.satUserOffsetY || 0);
+    cctx.save(); cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = 'high';
+    cctx.globalAlpha = state.mapMode === 'satellite' ? 0.98 : (state.mapMode === 'terrain' ? 0.35 : (state.mapMode === 'political' ? 0.24 : 0));
+    if (cctx.globalAlpha > 0) {
+      if (dx > 0) {
+        const sw = Math.max(4, Math.round((dx / cal.iw) * window.satelliteImg.naturalWidth));
+        cctx.drawImage(window.satelliteImg, window.satelliteImg.naturalWidth - sw, 0, sw, window.satelliteImg.naturalHeight, 0, dy, dx + 1, cal.ih);
+      }
+      cctx.drawImage(window.satelliteImg, dx, dy, cal.iw, cal.ih);
+    }
+    cctx.restore();
+  }
   drawStaticGraticuleAndSeaZones(cctx, invK, vpBounds);
-  drawModernBathymetryLayer(cctx, invK, vpBounds);
+  if (state.mapMode !== 'satellite') drawModernBathymetryLayer(cctx, invK, vpBounds);
   drawStaticCoastlineGlow(cctx, invK, vpBounds);
   drawStaticCountryContinentalShadow(cctx, invK, vpBounds);
   drawStaticCountriesAndProvinces(cctx, invK, vpBounds);
   drawModernCountrySatinOverlay(cctx, invK, vpBounds);
   drawModernCountryRimHighlight(cctx, invK, vpBounds);
   drawModernTerrainMicroPatterns(cctx, invK, vpBounds);
+  drawRealWorldRivers(cctx, invK);
   drawStaticCapitals(cctx, invK, vpBounds);
   drawModernFlagMedallionsLayer(cctx, invK, vpBounds);
   drawStaticNationLabels(cctx, invK, vpBounds);
-  drawModernNationTitlePlates(cctx, invK, vpBounds);
+  // Integrated tilted underline in drawStaticNationLabels.
   drawStaticSeaLabels(cctx, invK, vpBounds);
 
   cctx.restore();
@@ -909,7 +955,7 @@ function drawQueuedAndActiveMarchesLayer(invK, pulse) {
     const fromP = state.provinces[m.fromIdx];
     const toP = state.provinces[m.toIdx];
     if (!fromP || !toP) continue;
-    if (!isProvinceVisible(fromP) && !isProvinceVisible(toP)) continue;
+    // Keep active marches visible smoothly while panning across edges
 
     const nObj = state.nations[m.owner];
     const nColor = (nObj && nObj.color) || '#ef4444';
@@ -1119,7 +1165,18 @@ function renderFrame() {
 
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(cacheCanvas, 0, 0);
+  if (cacheTransform && cacheTransform.k > 0 && Math.abs(cacheTransform.k - transform.k) < 1e-4 && Math.abs(cacheTransform.x - transform.x) < 0.25 && Math.abs(cacheTransform.y - transform.y) < 0.25) {
+    ctx.drawImage(cacheCanvas, 0, 0);
+  } else if (cacheTransform && cacheTransform.k > 0) {
+    const sc = transform.k / cacheTransform.k;
+    const dx = (transform.x - cacheTransform.x * sc) * dpr;
+    const dy = (transform.y - cacheTransform.y * sc) * dpr;
+    ctx.translate(dx, dy);
+    ctx.scale(sc, sc);
+    ctx.drawImage(cacheCanvas, 0, 0);
+  } else {
+    ctx.drawImage(cacheCanvas, 0, 0);
+  }
   ctx.restore();
 
   ctx.save();
@@ -1302,11 +1359,13 @@ function screenToWorld(sx, sy) {
 
 function findProvinceAt(sx, sy) {
   const [wx, wy] = screenToWorld(sx, sy);
+  const k = Math.max(0.1, transform.k || 1);
   const geo = projection ? projection.invert([wx, wy]) : null;
 
   for (let c = 0; c < state.countries.length; c++) {
     const co = state.countries[c];
-    if (co && co.isMicro && co.labelPos && Math.hypot(co.labelPos[0] - wx, co.labelPos[1] - wy) <= (co.microRadius + 2)) {
+    const microR = Math.max((co && co.microRadius ? co.microRadius : 2) + 2, 16 / k);
+    if (co && co.isMicro && co.labelPos && Math.hypot(co.labelPos[0] - wx, co.labelPos[1] - wy) <= microR) {
       return co.provIndices[0];
     }
   }
@@ -1374,7 +1433,7 @@ canvas.addEventListener('pointerup', (e) => {
     return;
   }
 
-  if (!pointerDownPos || Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) {
+  if (!pointerDownPos || Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 14) {
     return;
   }
 

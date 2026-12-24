@@ -8,66 +8,14 @@
 // SECTION 1: IDEOLOGY & GOVERNMENT ECONOMIC DOCTRINES
 // ============================================================================
 const ECON_IDEOLOGY_PROFILES = {
-  democracy: {
-    id: 'democracy',
-    tax: 1.12,
-    armyCost: 1.0,
-    tech: 1.15,
-    def: 1.05,
-    tradeBonus: 1.18,
-    inflationControl: 1.1,
-    revoltDampener: 0.88,
-    creditBonus: 12,
-    researchSynergy: 1.12
-  },
-  monarchy: {
-    id: 'monarchy',
-    tax: 1.05,
-    armyCost: 0.92,
-    tech: 1.0,
-    def: 1.1,
-    tradeBonus: 1.02,
-    inflationControl: 1.0,
-    revoltDampener: 0.94,
-    creditBonus: 5,
-    researchSynergy: 0.98
-  },
-  republic: {
-    id: 'republic',
-    tax: 1.08,
-    armyCost: 0.95,
-    tech: 1.08,
-    def: 1.05,
-    tradeBonus: 1.12,
-    inflationControl: 1.06,
-    revoltDampener: 0.91,
-    creditBonus: 9,
-    researchSynergy: 1.06
-  },
-  communism: {
-    id: 'communism',
-    tax: 0.95,
-    armyCost: 0.80,
-    tech: 1.05,
-    def: 1.15,
-    tradeBonus: 0.88,
-    inflationControl: 0.95,
-    revoltDampener: 0.92,
-    creditBonus: -4,
-    researchSynergy: 1.04
-  },
-  fascism: {
-    id: 'fascism',
-    tax: 0.95,
-    armyCost: 0.72,
-    tech: 0.95,
-    def: 1.2,
-    tradeBonus: 0.82,
-    inflationControl: 0.88,
-    revoltDampener: 1.05,
-    creditBonus: -10,
-    researchSynergy: 0.92
-  }
+  democracy: { id: 'democracy', labelAr: 'ديمقراطية', labelEn: 'Democracy', manpowerRate: 0.0125, tax: 1.14, armyCost: 1.0, tech: 1.18, def: 1.05, tradeBonus: 1.20, inflationControl: 1.12, revoltDampener: 0.84, creditBonus: 14, researchSynergy: 1.15 },
+  republic:  { id: 'republic',  labelAr: 'جمهورية دستورية', labelEn: 'Republic', manpowerRate: 0.0165, tax: 1.08, armyCost: 0.95, tech: 1.08, def: 1.06, tradeBonus: 1.12, inflationControl: 1.06, revoltDampener: 0.90, creditBonus: 9, researchSynergy: 1.06 },
+  monarchy:  { id: 'monarchy',  labelAr: 'ملكية', labelEn: 'Monarchy', manpowerRate: 0.020, tax: 1.06, armyCost: 0.92, tech: 1.0, def: 1.12, tradeBonus: 1.03, inflationControl: 1.0, revoltDampener: 0.93, creditBonus: 6, researchSynergy: 0.98 },
+  communism: { id: 'communism', labelAr: 'اشتراكية شعبية', labelEn: 'Communism', manpowerRate: 0.026, tax: 0.94, armyCost: 0.80, tech: 1.06, def: 1.16, tradeBonus: 0.86, inflationControl: 0.94, revoltDampener: 0.91, creditBonus: -4, researchSynergy: 1.04 },
+  fascism:   { id: 'fascism',   labelAr: 'قومية متشددة', labelEn: 'Fascism', manpowerRate: 0.030, tax: 0.96, armyCost: 0.72, tech: 0.95, def: 1.22, tradeBonus: 0.80, inflationControl: 0.86, revoltDampener: 1.08, creditBonus: -10, researchSynergy: 0.92 },
+  theocracy: { id: 'theocracy', labelAr: 'ثيوقراطية / دينية', labelEn: 'Theocracy', manpowerRate: 0.023, tax: 1.02, armyCost: 0.88, tech: 0.94, def: 1.20, tradeBonus: 0.95, inflationControl: 0.98, revoltDampener: 0.86, creditBonus: 2, researchSynergy: 0.93 },
+  technocracy: { id: 'technocracy', labelAr: 'تكنوقراطية علمية', labelEn: 'Technocracy', manpowerRate: 0.014, tax: 1.16, armyCost: 1.02, tech: 1.28, def: 1.08, tradeBonus: 1.15, inflationControl: 1.18, revoltDampener: 0.89, creditBonus: 16, researchSynergy: 1.26 },
+  mercantilism: { id: 'mercantilism', labelAr: 'جمهورية تجارية', labelEn: 'Mercantilism', manpowerRate: 0.015, tax: 1.22, armyCost: 0.98, tech: 1.08, def: 1.03, tradeBonus: 1.32, inflationControl: 1.10, revoltDampener: 0.92, creditBonus: 18, researchSynergy: 1.05 }
 };
 
 function getIdeologyBuffs(ideo) {
@@ -96,15 +44,15 @@ function econGetCurrentSeason(monthIdx) {
 // SECTION 3: GLOBAL COMMODITY MARKET, STOCK EXCHANGE & INFLATION ENGINE
 // ============================================================================
 const ECON_COMMODITIES = {
-  oil: { id: 'oil', basePrice: 72, minPrice: 28, maxPrice: 220, volatility: 0.11, warSensitivity: 0.08 },
-  wheat: { id: 'wheat', basePrice: 38, minPrice: 16, maxPrice: 140, volatility: 0.09, warSensitivity: 0.06 },
-  steel: { id: 'steel', basePrice: 54, minPrice: 24, maxPrice: 185, volatility: 0.08, warSensitivity: 0.10 },
-  rareEarth: { id: 'rareEarth', basePrice: 95, minPrice: 40, maxPrice: 310, volatility: 0.13, warSensitivity: 0.05 },
-  freight: { id: 'freight', basePrice: 44, minPrice: 18, maxPrice: 160, volatility: 0.10, warSensitivity: 0.09 }
+  oil: { id: 'oil', basePrice: 480, minPrice: 220, maxPrice: 4500, volatility: 0.14, warSensitivity: 0.12 },
+  wheat: { id: 'wheat', basePrice: 145, minPrice: 65, maxPrice: 1800, volatility: 0.09, warSensitivity: 0.07 },
+  steel: { id: 'steel', basePrice: 260, minPrice: 120, maxPrice: 2800, volatility: 0.09, warSensitivity: 0.11 },
+  rareEarth: { id: 'rareEarth', basePrice: 420, minPrice: 190, maxPrice: 3800, volatility: 0.13, warSensitivity: 0.07 },
+  freight: { id: 'freight', basePrice: 190, minPrice: 85, maxPrice: 2100, volatility: 0.10, warSensitivity: 0.09 }
 };
 
 const econMarketState = {
-  prices: { oil: 72, wheat: 38, steel: 54, rareEarth: 95, freight: 44 },
+  prices: { oil: 480, wheat: 145, steel: 260, rareEarth: 420, freight: 190 },
   deltas: { oil: 0, wheat: 0, steel: 0, rareEarth: 0, freight: 0 },
   history: { oil: [], wheat: [], steel: [], rareEarth: [], freight: [] },
   globalWarCount: 0,
@@ -585,9 +533,31 @@ function handleNationAnnexed(victimId, victorId) {
   }
 }
 
+function generateRevolutionIdentity(oldNation, prov) {
+  const ideos = ['republic', 'democracy', 'communism', 'fascism', 'theocracy', 'technocracy', 'monarchy', 'mercantilism'];
+  const pickIdeo = ideos[Math.floor(Math.random() * ideos.length)];
+  const baseAr = (oldNation && oldNation.nameAr) ? oldNation.nameAr.replace(/^(جمهورية|إمبراطورية|مملكة|اتحاد|دولة|مجلس|جبهة|رابطة|ثوار)\s+/g, '').replace(/\s+(الحرة|الشعبية|الديمقراطية|الدستورية|المتحدة|الجديدة|الأعلى)$/g, '').trim() : prov.name;
+  const baseEn = (oldNation && oldNation.nameEn) ? oldNation.nameEn.replace(/^(Republic of|Empire of|Kingdom of|Free|People's|United|New|Supreme)\s+/i, '').trim() : prov.nameEn;
+  if (Math.random() < 0.28) return { nameAr: baseAr, nameEn: baseEn, ideology: pickIdeo, color: '#991b1b', flag: (oldNation && oldNation.flag) || '🚩' };
+  const templates = {
+    republic:     { ar: [`جمهورية ${baseAr} الحرة`, `جمهورية ${baseAr} الدستورية`], en: [`Free Republic of ${baseEn}`, `Constitutional ${baseEn}`], color: '#b91c1c' },
+    democracy:    { ar: [`اتحاد ${baseAr} الديمقراطي`, `جمهورية ${baseAr} الديمقراطية`], en: [`Democratic Union of ${baseEn}`, `Democratic ${baseEn}`], color: '#1d4ed8' },
+    communism:    { ar: [`جمهورية ${baseAr} الشعبية`, `جبهة ${baseAr} الاشتراكية`], en: [`People's Republic of ${baseEn}`, `Socialist ${baseEn}`], color: '#991b1b' },
+    fascism:      { ar: [`إمبراطورية ${baseAr} الجديدة`, `دولة ${baseAr} القومية`], en: [`New Empire of ${baseEn}`, `National State of ${baseEn}`], color: '#3f3f46' },
+    monarchy:     { ar: [`مملكة ${baseAr} المستعادة`, `تاج ${baseAr}`], en: [`Restored Kingdom of ${baseEn}`, `Crown of ${baseEn}`], color: '#7e22ce' },
+    theocracy:    { ar: [`الدولة المقدسة في ${baseAr}`, `مجلس ${baseAr} الأعلى`], en: [`Sacred State of ${baseEn}`, `Supreme Council of ${baseEn}`], color: '#15803d' },
+    technocracy:  { ar: [`اتحاد ${baseAr} العلمي`, `مجلس ${baseAr} التكنولوجي`], en: [`Technocratic Union of ${baseEn}`, `Scientific ${baseEn}`], color: '#0369a1' },
+    mercantilism: { ar: [`رابطة ${baseAr} الحرة`, `جمهورية ${baseAr} التجارية`], en: [`Free League of ${baseEn}`, `Merchant Republic of ${baseEn}`], color: '#b45309' }
+  };
+  const tp = templates[pickIdeo] || templates.republic;
+  const idx = Math.floor(Math.random() * tp.ar.length);
+  return { nameAr: tp.ar[idx], nameEn: tp.en[idx], ideology: pickIdeo, color: tp.color, flag: '🚩' };
+}
+
 function spawnRevolution(p) {
   const oldOwner = p.owner, rebelId = 'REB_' + p.idx + '_' + state.turn;
-  state.nations[rebelId] = createNationEntry(rebelId, `ثوار ${p.name}`, `${p.nameEn} Rebels`, '🚩', '#991b1b', 'republic', 1, 0.28, state.playerId);
+  const rev = generateRevolutionIdentity(state.nations[oldOwner], p);
+  state.nations[rebelId] = createNationEntry(rebelId, rev.nameAr, rev.nameEn, rev.flag, rev.color, rev.ideology, 1, 0.30, state.playerId);
   state.nations[rebelId].isAI = true;
   state.nations[rebelId].isRebel = true;
   state.nations[rebelId].formed = true;
@@ -698,6 +668,84 @@ function econApplyProvinceGrowthAndDecay(nid, n, st, owned) {
 // ============================================================================
 // SECTION 10: TURN RESOLUTION & SEQUENTIAL AoH2 BATTLE PLAYBACK
 // ============================================================================
+
+window.globalCostMultiplier = window.globalCostMultiplier || 1.0;
+
+function processRelationBasedWarRisk() {
+  if (typeof state === 'undefined' || !state.nations || !state.playerId) return;
+  const pN = state.nations[state.playerId];
+  if (!pN) return;
+  // Only evaluate neighboring AI nations for fair, realistic border tension
+  const borderNations = new Set();
+  state.provinces.forEach(p => {
+    if (!p || p.isSea || p.owner !== state.playerId || !p.neighbors) return;
+    p.neighbors.forEach(ni => {
+      const nb = state.provinces[ni];
+      if (nb && !nb.isSea && nb.owner && nb.owner !== state.playerId && nb.owner !== 'SEA') {
+        borderNations.add(nb.owner);
+      }
+    });
+  });
+  borderNations.forEach(nid => {
+    const tN = state.nations[nid];
+    const tk = [state.playerId, nid].sort().join('__'); if (!tN || tN.isRebel || (pN.wars && pN.wars.has(nid)) || (pN.allies && pN.allies.has(nid)) || (pN.nap && pN.nap.has(nid)) || (window.peaceTruces && state.turn < (window.peaceTruces[tk] || 0))) return;
+    const rel = (pN.relations && pN.relations[nid]) || 0;
+    // Negative relations -> high war risk; positive relations -> nearly 0%!
+    const chance = rel <= -50 ? 0.18 : (rel < 0 ? 0.06 : (rel <= 25 ? 0.015 : 0.001));
+    if (Math.random() < chance) {
+      setWar(nid, state.playerId);
+      if (typeof playSound === 'function') playSound('war');
+      const isAr = (typeof lang === 'undefined' || lang === 'ar');
+      if (typeof toast === 'function') toast(isAr ? `⚔️ بسبب سوء العلاقات (${rel}) أعلنت ${getNationName(nid)} الحرب عليك!` : `⚔️ ${getNationName(nid)} declared war due to poor relations (${rel})!`, 'err');
+      if (typeof logEvent === 'function') logEvent(isAr ? `⚔️ إعلان حرب من ${getNationName(nid)} (علاقات: ${rel})` : `⚔️ War declared by ${getNationName(nid)} (rel: ${rel})`);
+    }
+  });
+}
+
+function applyGlobalInflationPerTurn() {
+  if (typeof state === 'undefined' || !state.nations) return;
+  let activeWars = 0, wealthSum = 0, natCount = 0;
+  Object.values(state.nations).forEach(n => {
+    if (!n) return;
+    natCount++;
+    if (n.wars) activeWars += n.wars.size;
+    wealthSum += Math.max(0, n.gold || 0);
+  });
+  const avgWealth = natCount ? wealthSum / natCount : 0;
+  const warPressure = Math.min(0.018, (activeWars / 2) * 0.0022);
+  const wealthPressure = Math.min(0.012, avgWealth / 9000000);
+  // Every round grows prices by ~0.9% to ~3.4% depending on global war & prosperity pressure (soldiers stay strictly fixed at 18!)
+  const stepRate = 0.009 + warPressure + wealthPressure + Math.random() * 0.004;
+  window.globalCostMultiplier = Math.min(8.5, Number(((window.globalCostMultiplier || 1.0) * (1 + stepRate)).toFixed(4)));
+
+  if (typeof econMarketState !== 'undefined' && econMarketState.prices) {
+    Object.keys(econMarketState.prices).forEach(k => {
+      const cfg = ECON_COMMODITIES[k];
+      if (!cfg) return;
+      const oldP = econMarketState.prices[k] || cfg.basePrice;
+      const extraWar = (k === 'oil' || k === 'steel' || k === 'freight') ? warPressure * 1.4 : warPressure * 0.6;
+      const nextP = Math.min(cfg.maxPrice, Math.max(cfg.minPrice, Math.round(oldP * (1 + stepRate * 0.9 + extraWar))));
+      econMarketState.deltas[k] = nextP - oldP;
+      econMarketState.prices[k] = nextP;
+    });
+  }
+  // Secret weapon power grows +20% every single round!
+  window.secretWeaponPowerMult = Math.min(1000, Number(((window.secretWeaponPowerMult || 1.0) * 1.20).toFixed(3)));
+  if (typeof state !== 'undefined' && state.nations) {
+    Object.values(state.nations).forEach(n => {
+      if (n && n.secretWeaponPower !== undefined) {
+        n.secretWeaponPower = Math.min(100000, Math.round((n.secretWeaponPower || 100) * 1.20));
+      }
+    });
+  }
+  const infEl = document.getElementById('ultimate-inflation-badge');
+  if (infEl) {
+    const pct = Math.round((window.globalCostMultiplier - 1) * 100);
+    const isAr = (typeof lang === 'undefined' || lang === 'ar');
+    const swPct = Math.round(((window.secretWeaponPowerMult || 1.0) - 1) * 100); infEl.textContent = isAr ? `📈 تضخم: +${pct}% | 🕵️ سلاح خفي: +${swPct}% | 🪖 جندي: 18` : `📈 Inf: +${pct}% | 🕵️ Secret Wpn: +${swPct}% | 🪖 Soldier: 18`;
+  }
+}
+
 function advanceTurn() {
   if (typeof state === 'undefined' || !state || state.collapsed || state.resolvingTurn) return;
   state.resolvingTurn = true;
@@ -707,6 +755,8 @@ function advanceTurn() {
 
   state.turn++;
   state.month++;
+  applyGlobalInflationPerTurn();
+  processRelationBasedWarRisk();
   if (state.month >= 12) {
     state.month = 0;
     state.year++;

@@ -81,6 +81,41 @@
     return Math.min(1.50, n.baseTech + pts * 0.012);
   }
   function makeCirclePath(cx, cy, r) { const p = new Path2D(); p.arc(cx, cy, r, 0, Math.PI * 2); return p; }
+  function makeRealisticMicrostatePath(msId, cx, cy, r) {
+    const shapes = {
+      '634': [[-0.35,-1.25],[0.20,-1.15],[0.55,-0.55],[0.62,0.15],[0.40,0.95],[0.05,1.25],[-0.38,1.05],[-0.58,0.40],[-0.62,-0.35],[-0.50,-0.95]],
+      '048': [[-0.18,-1.20],[0.28,-0.95],[0.38,-0.25],[0.25,0.65],[0.0,1.22],[-0.30,0.95],[-0.42,0.20],[-0.32,-0.65]],
+      '414': [[-1.05,-0.45],[-0.20,-0.88],[0.78,-0.65],[1.08,-0.05],[0.75,0.45],[0.15,0.92],[-0.65,0.85],[-1.12,0.28]],
+      '422': [[-0.45,-1.18],[0.38,-1.05],[0.58,-0.35],[0.35,0.45],[0.10,1.18],[-0.42,1.10],[-0.55,0.25],[-0.62,-0.55]],
+      '470': [[-1.10,-0.25],[-0.45,-0.75],[0.35,-0.45],[1.05,0.10],[0.88,0.62],[0.12,0.78],[-0.68,0.42]],
+      '196': [[-1.25,0.15],[-0.75,-0.48],[0.22,-0.42],[1.28,-0.88],[1.05,-0.30],[0.65,0.25],[-0.15,0.65],[-0.95,0.58]],
+      '702': [[-1.18,-0.10],[-0.35,-0.62],[0.58,-0.48],[1.22,0.05],[0.75,0.55],[-0.10,0.68],[-0.92,0.38]],
+      '442': [[-0.45,-1.15],[0.35,-1.00],[0.78,-0.25],[0.68,0.75],[0.08,1.12],[-0.65,0.92],[-0.82,0.05],[-0.68,-0.72]],
+      '438': [[-0.22,-1.28],[0.32,-1.02],[0.45,-0.15],[0.35,0.82],[-0.05,1.25],[-0.42,0.75],[-0.45,-0.35]],
+      '096': [[-1.08,0.32],[-0.45,-0.45],[0.35,-0.65],[1.15,-0.35],[0.95,0.38],[0.22,0.68],[-0.62,0.62]],
+      '262': [[-0.85,-0.78],[0.18,-1.02],[0.95,-0.55],[0.55,0.15],[0.92,0.62],[0.12,1.02],[-0.78,0.72],[-1.05,-0.05]],
+      '275': [[-0.55,-1.22],[-0.08,-1.18],[0.38,-0.72],[0.58,-0.05],[0.35,0.68],[-0.05,1.22],[-0.48,1.08],[-0.72,0.35],[-0.68,-0.45]],
+      '462': [[-0.18,-1.35],[0.22,-1.10],[0.15,-0.35],[0.32,0.35],[0.12,1.28],[-0.25,1.05],[-0.32,0.20],[-0.18,-0.60]]
+    };
+    let pts = shapes[String(msId)];
+    if (!pts) {
+      let seed = 0, s = String(msId || '1');
+      for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 997;
+      pts = [];
+      for (let i = 0; i < 9; i++) {
+        const ang = (i / 9) * Math.PI * 2;
+        const wob = 0.72 + 0.42 * Math.sin(ang * 3 + seed) + 0.16 * Math.cos(ang * 5 - seed * 0.5);
+        pts.push([Math.cos(ang) * wob * 1.12, Math.sin(ang) * wob * 0.88]);
+      }
+    }
+    const p = new Path2D();
+    for (let i = 0; i < pts.length; i++) {
+      const x = cx + pts[i][0] * r, y = cy + pts[i][1] * r;
+      if (i === 0) p.moveTo(x, y); else p.lineTo(x, y);
+    }
+    p.closePath();
+    return p;
+  }
   function makeHexPath(cx, cy, r) {
     let d = '';
     for (let i = 0; i < 6; i++) {
@@ -101,6 +136,205 @@
       relations: {}, wars: new Set(), allies: new Set(), nap: new Set(), trade: new Set(), access: new Set(),
       warScore: {}, capitalIdx: null, isAI: ownerId !== playerId, isRebel: false
     };
+  }
+
+
+  const ERA_POP_MULTIPLIER = {
+    '-100': 0.04, '1200': 0.055, '1444': 0.065, '1812': 0.13,
+    '1914': 0.22, '1936': 0.28, '1960': 0.38, 'modern': 1.0
+  };
+  const REAL_MODERN_POP_M = {
+    '818': 114, '356': 1440, '156': 1410, '840': 336, '360': 279, '586': 245, '566': 229, '076': 217,
+    '050': 173, '643': 144, '484': 130, '231': 129, '392': 123, '608': 116, '180': 105, '704': 100,
+    '364': 90, '792': 86, '276': 84, '764': 72, '826': 68, '250': 66, '834': 68, '710': 63,
+    '380': 59, '404': 56, '170': 52, '410': 52, '724': 48, '729': 50, '012': 46, '368': 46,
+    '032': 46, '004': 43, '124': 41, '504': 38, '616': 38, '804': 37, '682': 37, '604': 34,
+    '036': 27, '788': 12, '434': 7, '760': 24, '400': 11, '887': 35, '784': 10, '300': 10, '620': 10,
+    '040': 9, '756': 9, '528': 18, '056': 12, '752': 11, '578': 6, '208': 6, '246': 6, '642': 19
+  };
+  const EXPANDED_ERA_CIVILIZATIONS = {
+    '-100': {
+      '818': { ar: 'المملكة البطلمية في مصر', en: 'Ptolemaic Egypt', color: '#c29b27', flag: '🏛️', ideo: 'monarchy' },
+      '380': { ar: 'الجمهورية الرومانية', en: 'Roman Republic', color: '#8f2222', flag: '🦅', ideo: 'republic' },
+      '300': { ar: 'الدول الهلنستية اليونانية', en: 'Hellenistic Greece', color: '#2b5f8c', flag: '🏺', ideo: 'republic' },
+      '364': { ar: 'الإمبراطورية البارثية', en: 'Parthian Empire', color: '#6b3fa0', flag: '🦁', ideo: 'monarchy' },
+      '156': { ar: 'سلالة هان العظيمة', en: 'Han Dynasty', color: '#b53a2a', flag: '🐉', ideo: 'monarchy' },
+      '788': { ar: 'مقاطعة قرطاج الرومانية', en: 'Carthage / Africa', color: '#8c3b5c', flag: '⚓', ideo: 'mercantilism' },
+      '012': { ar: 'مملكة نوميديا', en: 'Kingdom of Numidia', color: '#9c6e2f', flag: '🐎', ideo: 'monarchy' },
+      '729': { ar: 'مملكة كوش النوبية', en: 'Kingdom of Kush', color: '#6c3b1e', flag: '🏹', ideo: 'monarchy' },
+      '231': { ar: 'مملكة أكسوم', en: 'Kingdom of Aksum', color: '#2e6f56', flag: '⚜️', ideo: 'theocracy' },
+      '356': { ar: 'إمبراطورية شونغا الهندية', en: 'Shunga Empire', color: '#c8732a', flag: '🪷', ideo: 'monarchy' },
+      '276': { ar: 'القبائل الجرمانية', en: 'Germanic Tribes', color: '#475569', flag: '🪓', ideo: 'fascism' },
+      '250': { ar: 'بلاد الغال', en: 'Gaul', color: '#3b5998', flag: '🛡️', ideo: 'monarchy' },
+      '724': { ar: 'إيبيريا الرومانية', en: 'Roman Hispania', color: '#a83232', flag: '⚔️', ideo: 'republic' },
+      '826': { ar: 'بريطانيا الكلتية', en: 'Celtic Britain', color: '#2b5f7e', flag: '🛡️', ideo: 'monarchy' },
+      '682': { ar: 'مملكة الأنباط وسبأ', en: 'Nabatea & Saba', color: '#b8862b', flag: '🏜️', ideo: 'mercantilism' },
+      '887': { ar: 'مملكة حمير وسبأ', en: 'Himyar & Saba', color: '#9c6e1f', flag: '👑', ideo: 'monarchy' },
+      '760': { ar: 'الإمبراطورية السلوقية', en: 'Seleucid Empire', color: '#6b3fa0', flag: '🐘', ideo: 'monarchy' },
+      '368': { ar: 'بابل البارثية', en: 'Parthian Babylon', color: '#58308a', flag: '🦁', ideo: 'monarchy' },
+      '392': { ar: 'فترة يايوي اليابانية', en: 'Yayoi Japan', color: '#9e2a2b', flag: '🌅', ideo: 'monarchy' },
+      '504': { ar: 'مملكة موريطانيا القديمة', en: 'Ancient Mauretania', color: '#a65e2e', flag: '🐎', ideo: 'monarchy' }
+    },
+    '1200': {
+      '818': { ar: 'السلطنة الأيوبية', en: 'Ayyubid Sultanate', color: '#c9971c', flag: '🦅', ideo: 'monarchy' },
+      '760': { ar: 'إمارة دمشق الأيوبية', en: 'Ayyubid Damascus', color: '#b8861b', flag: '⚔️', ideo: 'monarchy' },
+      '368': { ar: 'الخلافة العباسية', en: 'Abbasid Caliphate', color: '#1e293b', flag: '☪️', ideo: 'theocracy' },
+      '496': { ar: 'الإمبراطورية المغولية', en: 'Mongol Empire', color: '#1e3a5f', flag: '🏹', ideo: 'fascism' },
+      '792': { ar: 'سلطنة الروم السلجوقية', en: 'Sultanate of Rum', color: '#2e6f40', flag: '🌙', ideo: 'monarchy' },
+      '300': { ar: 'الإمبراطورية البيزنطية', en: 'Byzantine Empire', color: '#6a2c70', flag: '☦️', ideo: 'monarchy' },
+      '250': { ar: 'مملكة فرنسا', en: 'Kingdom of France', color: '#2c5b8c', flag: '⚜️', ideo: 'monarchy' },
+      '826': { ar: 'مملكة إنجلترا', en: 'Kingdom of England', color: '#9e2a2b', flag: '🦁', ideo: 'monarchy' },
+      '276': { ar: 'الإمبراطورية الرومانية المقدسة', en: 'Holy Roman Empire', color: '#b0892a', flag: '👑', ideo: 'monarchy' },
+      '356': { ar: 'سلطنة دلهي', en: 'Delhi Sultanate', color: '#1f6f50', flag: '☪️', ideo: 'monarchy' },
+      '156': { ar: 'سلالة سونغ', en: 'Song Dynasty', color: '#b85028', flag: '🐉', ideo: 'technocracy' },
+      '364': { ar: 'الدولة الخوارزمية', en: 'Khwarazmian Empire', color: '#2e6f56', flag: '☪️', ideo: 'monarchy' },
+      '724': { ar: 'مملكة قشتالة وليون', en: 'Kingdom of Castile', color: '#c48f2a', flag: '🏰', ideo: 'monarchy' },
+      '504': { ar: 'الدولة الموحدية', en: 'Almohad Caliphate', color: '#b53a2a', flag: '🌙', ideo: 'theocracy' },
+      '012': { ar: 'المغرب الأوسط الموحدي', en: 'Almohad Algeria', color: '#a03a2a', flag: '🌙', ideo: 'theocracy' },
+      '788': { ar: 'إفريقية الحفصية', en: 'Hafsid Ifriqiya', color: '#8f2e2e', flag: '🌙', ideo: 'monarchy' },
+      '643': { ar: 'إمارات الروس / كييف', en: 'Kievan Rus', color: '#3b6e4c', flag: '🛡️', ideo: 'monarchy' },
+      '392': { ar: 'شوغونية كاماكورا', en: 'Kamakura Shogunate', color: '#9e2a2b', flag: '⛩️', ideo: 'monarchy' },
+      '466': { ar: 'مملكة مالي الناشئة', en: 'Mali Empire', color: '#b8861b', flag: '👑', ideo: 'monarchy' },
+      '231': { ar: 'سلالة زاغوي الحبشية', en: 'Zagwe Ethiopia', color: '#2e6f40', flag: '✝️', ideo: 'theocracy' }
+    },
+    '1444': {
+      '818': { ar: 'السلطنة المملوكية', en: 'Mamluk Sultanate', color: '#d4a017', flag: '🦅', ideo: 'monarchy' },
+      '792': { ar: 'الدولة العثمانية', en: 'Ottoman Empire', color: '#2e6f40', flag: '☪️', ideo: 'monarchy' },
+      '156': { ar: 'إمبراطورية مينغ', en: 'Ming Dynasty', color: '#c0392b', flag: '🐉', ideo: 'monarchy' },
+      '364': { ar: 'الدولة التيمورية', en: 'Timurid Empire', color: '#3b4f9c', flag: '💠', ideo: 'monarchy' },
+      '724': { ar: 'تاج قشتالة وأراغون', en: 'Castile & Aragon', color: '#c9a227', flag: '🏰', ideo: 'monarchy' },
+      '643': { ar: 'دوقية موسكو الكبرى', en: 'Grand Duchy of Moscow', color: '#3b6e4c', flag: '🐻', ideo: 'monarchy' },
+      '380': { ar: 'جمهورية البندقية', en: 'Republic of Venice', color: '#a82c3a', flag: '🦁', ideo: 'mercantilism' },
+      '484': { ar: 'إمبراطورية الأزتك', en: 'Aztec Empire', color: '#1f7a6e', flag: '🦅', ideo: 'theocracy' },
+      '604': { ar: 'إمبراطورية الإنكا', en: 'Inca Empire', color: '#b56e1f', flag: '☀️', ideo: 'theocracy' },
+      '250': { ar: 'مملكة فرنسا', en: 'Kingdom of France', color: '#2c5b8c', flag: '⚜️', ideo: 'monarchy' },
+      '826': { ar: 'مملكة إنجلترا', en: 'Kingdom of England', color: '#9e2a2b', flag: '🦁', ideo: 'monarchy' },
+      '616': { ar: 'الكومنولث البولندي الليتواني', en: 'Poland-Lithuania', color: '#a8324a', flag: '🦅', ideo: 'monarchy' },
+      '620': { ar: 'مملكة البرتغال', en: 'Kingdom of Portugal', color: '#2b5f8c', flag: '⚓', ideo: 'mercantilism' },
+      '504': { ar: 'الدولة المرينية بالمغرب', en: 'Marinid Sultanate', color: '#9e2a2b', flag: '🌙', ideo: 'monarchy' },
+      '760': { ar: 'الشام المملوكي', en: 'Mamluk Levant', color: '#c49017', flag: '🦅', ideo: 'monarchy' },
+      '368': { ar: 'عراق الخروف الأسود', en: 'Qara Qoyunlu Iraq', color: '#3b4a5e', flag: '🐏', ideo: 'monarchy' },
+      '682': { ar: 'الحجاز المملوكي ونجد', en: 'Hejaz & Najd', color: '#2e6f40', flag: '☪️', ideo: 'theocracy' },
+      '356': { ar: 'إمبراطورية فيجاياناغارا', en: 'Vijayanagara Empire', color: '#c97b28', flag: '🪷', ideo: 'monarchy' },
+      '392': { ar: 'شوغونية أشيكاغا', en: 'Ashikaga Shogunate', color: '#a82c3a', flag: '⛩️', ideo: 'monarchy' }
+    },
+    '1812': {
+      '250': { ar: 'الإمبراطورية الفرنسية', en: 'French Empire', color: '#1d4ed8', flag: '🦅', ideo: 'fascism' },
+      '818': { ar: 'مصر المحمدية (محمد علي)', en: 'Egypt of Muhammad Ali', color: '#9e2a2b', flag: '🌙', ideo: 'monarchy' },
+      '792': { ar: 'الدولة العثمانية', en: 'Ottoman Empire', color: '#2e6f40', flag: '☪️', ideo: 'monarchy' },
+      '643': { ar: 'الإمبراطورية الروسية', en: 'Russian Empire', color: '#2e5c3e', flag: '👑', ideo: 'monarchy' },
+      '364': { ar: 'الدولة القاجارية', en: 'Qajar Iran', color: '#226b48', flag: '🦁', ideo: 'monarchy' },
+      '040': { ar: 'الإمبراطورية النمساوية', en: 'Austrian Empire', color: '#d4a017', flag: '🦅', ideo: 'monarchy' },
+      '156': { ar: 'إمبراطورية تشينغ', en: 'Qing Dynasty', color: '#c9a227', flag: '🐉', ideo: 'monarchy' },
+      '826': { ar: 'الإمبراطورية البريطانية', en: 'British Empire', color: '#9e2a2b', flag: '🇬🇧', ideo: 'monarchy' },
+      '724': { ar: 'مملكة إسبانيا', en: 'Kingdom of Spain', color: '#c48f2a', flag: '🇪🇸', ideo: 'monarchy' },
+      '276': { ar: 'مملكة بروسيا', en: 'Kingdom of Prussia', color: '#334155', flag: '🦅', ideo: 'monarchy' },
+      '682': { ar: 'الدولة السعودية الأولى (الدرعية)', en: 'First Saudi State', color: '#1f6f3c', flag: '⚔️', ideo: 'theocracy' },
+      '840': { ar: 'الولايات المتحدة المبكرة', en: 'Early United States', color: '#1d4ed8', flag: '🇺🇸', ideo: 'republic' },
+      '356': { ar: 'الهند البريطانية وإمارات المراثا', en: 'Maratha & British India', color: '#c8732a', flag: '🇮🇳', ideo: 'monarchy' },
+      '392': { ar: 'شوغونية توكوغاوا', en: 'Tokugawa Shogunate', color: '#7f1d1d', flag: '⛩️', ideo: 'monarchy' }
+    },
+    '1914': {
+      '276': { ar: 'الإمبراطورية الألمانية', en: 'German Empire', color: '#475569', flag: '🦅', ideo: 'monarchy' },
+      '040': { ar: 'النمسا والمجر', en: 'Austria-Hungary', color: '#cbd5e1', flag: '👑', ideo: 'monarchy' },
+      '792': { ar: 'الدولة العثمانية', en: 'Ottoman Empire', color: '#2e6f40', flag: '☪️', ideo: 'monarchy' },
+      '643': { ar: 'الإمبراطورية الروسية', en: 'Russian Empire', color: '#2e5c3e', flag: '👑', ideo: 'monarchy' },
+      '818': { ar: 'الخديوية المصرية', en: 'Khedivate of Egypt', color: '#a63434', flag: '🌙', ideo: 'monarchy' },
+      '826': { ar: 'الإمبراطورية البريطانية', en: 'British Empire', color: '#9e2a2b', flag: '🇬🇧', ideo: 'monarchy' },
+      '250': { ar: 'الجمهورية الفرنسية الثالثة', en: 'French Third Republic', color: '#2563eb', flag: '🇫🇷', ideo: 'republic' },
+      '380': { ar: 'مملكة إيطاليا', en: 'Kingdom of Italy', color: '#15803d', flag: '🇮🇹', ideo: 'monarchy' },
+      '156': { ar: 'جمهورية الصين (بييانغ)', en: 'Republic of China', color: '#b85028', flag: '🐉', ideo: 'republic' },
+      '392': { ar: 'إمبراطورية اليابان', en: 'Empire of Japan', color: '#b91c1c', flag: '☀️', ideo: 'monarchy' }
+    },
+    '1936': {
+      '276': { ar: 'الرايخ الألماني', en: 'German Reich', color: '#334155', flag: '⚫', ideo: 'fascism' },
+      '643': { ar: 'الاتحاد السوفييتي', en: 'Soviet Union', color: '#991b1b', flag: '☭', ideo: 'communism' },
+      '380': { ar: 'مملكة إيطاليا', en: 'Kingdom of Italy', color: '#166534', flag: '👑', ideo: 'fascism' },
+      '392': { ar: 'إمبراطورية اليابان', en: 'Empire of Japan', color: '#b91c1c', flag: '☀️', ideo: 'fascism' },
+      '818': { ar: 'المملكة المصرية', en: 'Kingdom of Egypt', color: '#1e6b3c', flag: '🌙', ideo: 'monarchy' },
+      '724': { ar: 'الجمهورية الإسبانية الثانية', en: 'Spanish Republic', color: '#c48f2a', flag: '🇪🇸', ideo: 'republic' },
+      '616': { ar: 'الجمهورية البولندية الثانية', en: 'Second Polish Republic', color: '#a8324a', flag: '🇵🇱', ideo: 'republic' },
+      '792': { ar: 'الجمهورية التركية (أتاتورك)', en: 'Turkish Republic', color: '#b91c1c', flag: '🇹🇷', ideo: 'republic' },
+      '364': { ar: 'الدولة البهلوية (إيران)', en: 'Pahlavi Iran', color: '#166534', flag: '🦁', ideo: 'monarchy' },
+      '156': { ar: 'جمهورية الصين القومية', en: 'Nationalist China', color: '#1d4ed8', flag: '☀️', ideo: 'republic' }
+    },
+    '1960': {
+      '818': { ar: 'الجمهورية العربية المتحدة', en: 'United Arab Republic', color: '#15803d', flag: '🦅', ideo: 'republic' },
+      '643': { ar: 'الاتحاد السوفييتي', en: 'Soviet Union', color: '#991b1b', flag: '☭', ideo: 'communism' },
+      '276': { ar: 'ألمانيا الغربية', en: 'West Germany', color: '#475569', flag: '🇩🇪', ideo: 'democracy' },
+      '760': { ar: 'الإقليم الشمالي (الجمهورية العربية المتحدة)', en: 'UAR Syria', color: '#15803d', flag: '🦅', ideo: 'republic' },
+      '368': { ar: 'الجمهورية العراقية الأولى', en: 'Iraqi Republic', color: '#1e293b', flag: '🇮🇶', ideo: 'republic' },
+      '434': { ar: 'المملكة الليبية المتحدة', en: 'Kingdom of Libya', color: '#1f6f3c', flag: '🌙', ideo: 'monarchy' },
+      '364': { ar: 'الدولة الإمبراطورية الإيرانية', en: 'Imperial Iran', color: '#166534', flag: '🦁', ideo: 'monarchy' },
+      '616': { ar: 'جمهورية بولندا الشعبية', en: "Polish People's Republic", color: '#991b1b', flag: '🇵🇱', ideo: 'communism' }
+    }
+  };
+
+  function applyHistoricalPopAndCivs(scenario) {
+    const eraMult = ERA_POP_MULTIPLIER[String(scenario)] || 1.0;
+    const eraCivs = EXPANDED_ERA_CIVILIZATIONS[String(scenario)] || {};
+    // Apply authentic historical names, colors, flags, and ideologies
+    Object.keys(eraCivs).forEach(nid => {
+      const n = state.nations[nid];
+      const ov = eraCivs[nid];
+      if (!n || !ov) return;
+      if (ov.ar) n.nameAr = ov.ar;
+      if (ov.en) n.nameEn = ov.en;
+      if (ov.color) n.color = ov.color;
+      if (ov.flag) n.flag = ov.flag;
+      if (ov.ideo) n.ideology = ov.ideo;
+    });
+    // Normalize each nation's real-world population * historical era multiplier
+    const byOwner = {};
+    state.provinces.forEach(p => {
+      if (!p || p.isSea) return;
+      (byOwner[p.owner] = byOwner[p.owner] || []).push(p);
+    });
+    Object.keys(byOwner).forEach(nid => {
+      const provs = byOwner[nid];
+      const modernM = REAL_MODERN_POP_M[String(nid)];
+      if (!modernM || !provs.length) return;
+      const targetPop = Math.max(40000, Math.round(modernM * 1000000 * eraMult));
+      const weights = provs.map(p => (p.terrain === 'fertile' || p.terrain === 'river') ? 2.6 : (p.terrain === 'desert' || p.terrain === 'arctic' ? 0.35 : 1.0));
+      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+      provs.forEach((p, idx) => {
+        p.pop = Math.max(12000, Math.round(targetPop * (weights[idx] / sumW)));
+      });
+    });
+  }
+
+  function classifyRealBiome(pLon, pLat, rawId, pNameEn) {
+    const nm = String(pNameEn || '').toLowerCase();
+    if (pLat > 63 || pLat < -57 || rawId === '304') return 'arctic';
+    const isNileName = /cairo|giza|alex|delta|mansoura|tanta|zagazig|damietta|qalyub|sharq|gharbi|menouf|beheira|kafr|faiyum|fayoum|beni suef|minya|assiut|asyut|sohag|qena|luxor|aswan|khartoum|nile|port said|ismailia|suez/.test(nm);
+    if ((pLat >= 22.0 && pLat <= 31.8 && pLon >= 29.7 && pLon <= 32.8 && (rawId === '818' || isNileName)) || (rawId === '818' && isNileName)) return 'fertile';
+    if (rawId === '818' && /sinai|new valley|wadi|matruh|matrouh|red sea|desert|siwa/.test(nm)) return 'desert';
+    if (rawId === '818') {
+      if (pLat > 29.9 && pLon >= 29.9 && pLon <= 32.2) return 'fertile';
+      if (pLat >= 23.8 && pLat <= 30.0 && Math.abs(pLon - (31.2 - (30.0 - pLat) * 0.08 + (pLat < 26.8 ? 1.2 : 0))) < 0.72) return 'fertile';
+      return 'desert';
+    }
+    if ((pLat >= 29.5 && pLat <= 36.2 && pLon >= 41.0 && pLon <= 48.2 && ['368','760'].includes(rawId)) ||
+        (pLat >= 21.8 && pLat <= 29.8 && pLon >= 76.0 && pLon <= 90.5) ||
+        (pLat >= 29.0 && pLat <= 33.5 && pLon >= 111.0 && pLon <= 122.0)) return 'fertile';
+    if (['756','040','524','064','004','604','152','578','364','068'].includes(rawId)) return 'mountain';
+    if ((pLat >= 27.5 && pLat <= 38.0 && pLon >= 72.0 && pLon <= 104.0) ||
+        (pLat >= 44.5 && pLat <= 47.8 && pLon >= 5.5 && pLon <= 15.5) ||
+        (pLat >= 32.0 && pLat <= 36.5 && pLon >= -8.0 && pLon <= 7.0) ||
+        (pLat >= 36.0 && pLat <= 49.0 && pLon >= -118.0 && pLon <= -104.0) ||
+        (pLat >= -52.0 && pLat <= 10.0 && pLon >= -78.0 && pLon <= -66.0)) return 'mountain';
+    if ((pLat >= 15.5 && pLat <= 33.2 && pLon >= -17.0 && pLon <= 60.0) ||
+        (pLat >= 37.5 && pLat <= 45.0 && pLon >= 76.0 && pLon <= 112.0) ||
+        (pLat >= -31.5 && pLat <= -19.0 && pLon >= 114.0 && pLon <= 142.0) ||
+        (pLat >= -29.0 && pLat <= -18.0 && pLon >= 14.0 && pLon <= 26.0) ||
+        (pLat >= 26.0 && pLat <= 36.5 && pLon >= -117.0 && pLon <= -106.0)) return 'desert';
+    if ((pLat >= -12.0 && pLat <= 5.5 && pLon >= -74.0 && pLon <= -48.0) ||
+        (pLat >= -6.0 && pLat <= 5.5 && pLon >= 11.0 && pLon <= 29.0) ||
+        (pLat >= -8.5 && pLat <= 12.0 && pLon >= 96.0 && pLon <= 148.0)) return 'jungle';
+    if (pLat >= 48.0 && pLat <= 63.0 && (pLon <= -55.0 || pLon >= 5.0)) return 'forest';
+    if ((pLat >= 40.0 && pLat <= 52.0 && pLon >= 44.0 && pLon <= 92.0) ||
+        (pLat >= -18.0 && pLat <= 14.0 && pLon >= -16.0 && pLon <= 46.0)) return 'steppe';
+    return 'plains';
   }
 
   function initCampaign(scenario, playerId, silent = false) {
@@ -239,7 +473,11 @@
           cellPath2d: cellPath, centroid: seeds[k], seed: seeds[k], areaShare: pxArea / seeds.length,
           neighbors: [], coastal: provCoastal, isSea: false, isMicro: false, resource,
           owner: ownerId, coreOwner: ownerId, troops: troopsShare, pop: popShare, econ: econShare,
-          infra: 1, stability: 92, culture: 1, terrain,
+          infra: 1, stability: 92, culture: 1,
+          terrain: (function() {
+            const pg = projection.invert(seeds[k]);
+            return (pg && !isNaN(pg[0])) ? classifyRealBiome(pg[0], pg[1], rawId, pNameEn) : terrain;
+          })(),
           buildings: { farm: 0, workshop: 0, oilRefinery: 0, fort: 0, university: 0, port: 0, watchtower: 0, depot: 0 }
         });
         if (state.nations[ownerId].capitalIdx === null) state.nations[ownerId].capitalIdx = pIdx;
@@ -274,7 +512,7 @@
       if (idToCIndices[ms.id]) return;
       const pt = projection([ms.lon, ms.lat]);
       if (!pt || isNaN(pt[0])) return;
-      const circle = makeCirclePath(pt[0], pt[1], ms.r);
+      const circle = makeRealisticMicrostatePath(ms.id, pt[0], pt[1], ms.r * 1.15);
       const cIdx = state.countries.length;
       const cObj = { cIdx, origIdx: -1, id: ms.id, feature: null, path2d: circle, bounds: [[pt[0] - ms.r, pt[1] - ms.r], [pt[0] + ms.r, pt[1] + ms.r]], pxArea: Math.PI * ms.r * ms.r, provIndices: [], labelPos: pt, isMicro: true, microRadius: ms.r };
       state.countries.push(cObj);
@@ -302,8 +540,8 @@
             const d = Math.hypot(state.provinces[tp].seed[0] - pt[0], state.provinces[tp].seed[1] - pt[1]);
             if (d < bestD) { bestD = d; bestP = tp; }
           });
-          state.provinces[pIdx].neighbors.push(bestP);
-          state.provinces[bestP].neighbors.push(pIdx);
+          if (!state.provinces[pIdx].neighbors.includes(bestP)) state.provinces[pIdx].neighbors.push(bestP);
+          if (!state.provinces[bestP].neighbors.includes(pIdx)) state.provinces[bestP].neighbors.push(pIdx);
         }
       });
     });
@@ -364,8 +602,15 @@
       if (dists.length > 1 && dists[1].d < 190) { p.neighbors.push(dists[1].idx); state.provinces[dists[1].idx].neighbors.push(p.idx); }
     });
 
-    if (scenario === '1936') { setWar('276', '616'); setAlliance('826', '250'); setAlliance('276', '380'); }
-    if (scenario === '1914') { setWar('276', '250'); setWar('276', '643'); setAlliance('276', '792'); setAlliance('826', '250'); }
+    window.globalCostMultiplier = 1.0;
+    applyHistoricalPopAndCivs(scenario);
+    if (typeof worldApplyEraDiplomacy === 'function') {
+      worldApplyEraDiplomacy(scenario);
+    } else {
+      if (scenario === '1936') { setWar('276', '616'); setAlliance('826', '250'); setAlliance('276', '380'); }
+      if (scenario === '1914') { setWar('276', '250'); setWar('276', '643'); setAlliance('276', '792'); setAlliance('826', '250'); }
+    }
+    if (typeof window.updateUltimateEraBadge === 'function') window.updateUltimateEraBadge();
 
     state.dirtyMap = true;
     if (!silent) {
@@ -400,7 +645,7 @@
     if (!state.fogOfWar) return true;
     if (p.isSea) {
       if (p.fleets && p.fleets[state.playerId] > 0) return true;
-      return p.neighbors.some(ni => { const nb = state.provinces[ni]; return nb.owner === state.playerId || (nb.isSea && nb.fleets && nb.fleets[state.playerId] > 0); });
+      return p.neighbors.some(ni => { const nb = state.provinces[ni]; return nb && (nb.owner === state.playerId || (nb.isSea && nb.fleets && nb.fleets[state.playerId] > 0)); });
     }
     if (p.owner === state.playerId) return true;
     for (let i = 0; i < p.neighbors.length; i++) {

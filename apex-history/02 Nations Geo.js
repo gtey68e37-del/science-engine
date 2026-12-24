@@ -151,7 +151,8 @@ const NATION_PRESETS = {
     { id: '174', ar: 'جزر القمر', en: 'Comoros', flag: '🇰🇲', color: '#2e7d4f', ideo: 'republic', lon: 43.33, lat: -11.65, r: 4.2, coastal: true, land: [] },
     { id: '132', ar: 'الرأس الأخضر', en: 'Cabo Verde', flag: '🇨🇻', color: '#2b4c7e', ideo: 'democracy', lon: -23.60, lat: 15.12, r: 4.4, coastal: true, land: [] },
     { id: '096', ar: 'بروناي', en: 'Brunei', flag: '🇧🇳', color: '#a8842c', ideo: 'monarchy', lon: 114.72, lat: 4.53, r: 4.4, coastal: true, land: ['458'] },
-    { id: '262', ar: 'جيبوتي', en: 'Djibouti', flag: '🇩🇯', color: '#3a7a9c', ideo: 'republic', lon: 42.59, lat: 11.82, r: 4.5, coastal: true, land: ['231'] }
+    { id: '262', ar: 'جيبوتي', en: 'Djibouti', flag: '🇩🇯', color: '#3a7a9c', ideo: 'republic', lon: 42.59, lat: 11.82, r: 4.5, coastal: true, land: ['231'] },
+    { id: '275', ar: 'قطاع غزة — فلسطين', en: 'Gaza Strip (Palestine)', flag: '🇵🇸', color: '#1e6b3a', ideo: 'republic', lon: 34.36, lat: 31.42, r: 4.2, coastal: true, land: ['818'] }
   ];
 
   const SEA_ZONES_DEF = [
